@@ -2142,7 +2142,7 @@
       align-content: start;
       gap: 7px;
       overflow-y: auto;
-      padding: 2px 2px 6px;
+      padding: 8px 8px 10px;
     }
     .diary-lvl-tile {
       position: relative;
@@ -2208,17 +2208,17 @@
     .diary-lvl-stars .s-off { color: #d6c5ad; }
     .diary-photo-pin {
       position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 17px;
-      height: 17px;
+      top: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
       border-radius: 999px;
       background: #fff5df;
       border: 1.5px solid #4a311d;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 9px;
+      font-size: 8.5px;
       line-height: 1;
       box-shadow: 0 1.5px 0 rgba(74, 49, 29, 0.22);
       pointer-events: none;
@@ -2621,6 +2621,116 @@
       cursor: pointer;
     }
     .album-detail-cta:active { transform: translateY(2px); }
+
+    /* ===== Cozy Level Entry Scene Transition Curtain ===== */
+    .scene-transition {
+      position: absolute;
+      inset: 0;
+      z-index: 220;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(255, 252, 244, 0.98) 0%, rgba(246, 232, 206, 0.99) 68%, rgba(233, 211, 178, 1) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+    }
+    .scene-transition.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .scene-transition.is-leaving {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .scene-trans-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      padding: 20px 26px 22px;
+      border-radius: 22px;
+      background: rgba(255, 252, 245, 0.92);
+      border: 2.5px solid #4a311d;
+      box-shadow: 0 6px 0 rgba(74, 49, 29, 0.2), 0 18px 36px rgba(68, 44, 26, 0.14);
+      transform: translateY(10px) scale(0.94);
+      transition: transform 0.24s cubic-bezier(0.34, 1.48, 0.64, 1);
+      max-width: min(84%, 300px);
+      text-align: center;
+    }
+    .scene-transition.is-visible .scene-trans-card {
+      transform: translateY(0) scale(1);
+    }
+    .scene-transition.is-leaving .scene-trans-card {
+      transform: translateY(-8px) scale(0.96);
+    }
+    .scene-trans-bear-wrap {
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      padding: 6px;
+      border: 2.2px solid #4a311d;
+      background: var(--trans-accent, #cfe9dc);
+      box-shadow: 0 3px 0 rgba(74, 49, 29, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scene-trans-bear-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      animation: sceneBearHop 0.9s ease-in-out infinite;
+    }
+    @keyframes sceneBearHop {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+    .scene-trans-chapter {
+      padding: 2.5px 11px;
+      border-radius: 999px;
+      background: var(--trans-accent, #cfe9dc);
+      border: 1.6px solid rgba(74, 49, 29, 0.45);
+      font-size: 11px;
+      font-weight: 900;
+      color: #4a311d;
+      letter-spacing: 0.4px;
+    }
+    .scene-trans-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #3d2514;
+      line-height: 1.25;
+    }
+    .scene-trans-bar-track {
+      width: 148px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ebd8bc;
+      border: 1.4px solid #6b4b2e;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .scene-trans-bar-track.is-loading {
+      opacity: 1;
+    }
+    .scene-trans-bar-fill {
+      width: 44%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #56d4c7 0%, #ffcf63 50%, #56d4c7 100%);
+      animation: sceneBarSlide 1.05s ease-in-out infinite;
+    }
+    @keyframes sceneBarSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(250%); }
+    }
 
     /* ===== Full-Screen Story Cutscene Overlay (Prologue & Epilogue) ===== */
     .story-overlay {
@@ -3069,7 +3179,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-Div_lVQM.js"></script>
+  <script type="module" crossorigin src="./chunks/index-DMlrpthn.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -3340,6 +3450,20 @@
           <button id="btnAlbumDetailClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
         </div>
         <div id="albumDetailBody" class="album-detail-body"></div>
+      </div>
+    </div>
+
+    <!-- Cozy Level Entry Scene Transition Curtain -->
+    <div id="sceneTransition" class="scene-transition" aria-hidden="true">
+      <div class="scene-trans-card">
+        <div class="scene-trans-bear-wrap">
+          <img id="sceneTransBear" src="./assets/ui/bear_ch1.webp?v=td11" alt="" />
+        </div>
+        <span id="sceneTransChapter" class="scene-trans-chapter">Ch.1</span>
+        <div id="sceneTransTitle" class="scene-trans-title">Level 1</div>
+        <div id="sceneTransBar" class="scene-trans-bar-track">
+          <div class="scene-trans-bar-fill"></div>
+        </div>
       </div>
     </div>
 
