@@ -379,6 +379,31 @@
     .bin-active {
       cursor: pointer;
     }
+    .bin-active.is-rush .bin-art-img {
+      filter: drop-shadow(0 0 6px rgba(246, 186, 48, 0.85)) drop-shadow(0 2px 3px rgba(68, 44, 26, 0.25));
+      animation: rushBoxPulse 2.1s ease-in-out infinite;
+    }
+    @keyframes rushBoxPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .bin-rush-tag {
+      position: absolute;
+      top: -6%;
+      right: -3%;
+      z-index: 5;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe98a 0%, #f5b935 100%);
+      border: 1.6px solid #442c1a;
+      box-shadow: 0 2px 0 rgba(68, 44, 26, 0.28);
+      color: #442c1a;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.25;
+      white-space: nowrap;
+      pointer-events: none;
+    }
     .bin-cat-preview {
       position: absolute;
       top: 10%;
@@ -3549,6 +3574,182 @@
     }
     .album-detail-cta:active { transform: translateY(2px); }
 
+    /* ===== Cozy Style Studio Modal & Progress Cheer Banner ===== */
+    .home-style-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #d7f3e8 0%, #a9dfcc 100%);
+      border: 2.3px solid #442c1a;
+      box-shadow: 0 3px 0 #442c1a, 0 5px 10px rgba(68, 44, 26, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+    }
+    .home-share-wrap:active .home-style-circle { transform: translateY(2px); }
+    .home-style-circle svg { width: 25px; height: 25px; display: block; }
+
+    .style-overlay { z-index: 103; }
+    .style-modal-card {
+      width: min(94%, 372px);
+      max-width: 372px;
+      height: min(600px, 86dvh);
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .style-modal-card > .cute-modal-banner { flex-shrink: 0; }
+    .style-modal-body {
+      flex: 1;
+      min-height: 0;
+      padding: 10px 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .style-subtitle {
+      align-self: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #f5e7d0;
+      border: 1.5px solid #d5ba94;
+      color: #5d3e22;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .style-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+    .style-sec-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #5d3e22;
+      padding-left: 2px;
+    }
+    .style-box-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .style-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .style-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 12px;
+      background: #fffaf0;
+      border: 2px solid #dec9ad;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      min-width: 0;
+      transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .style-card:active { transform: scale(0.97); }
+    .style-card.is-active {
+      background: linear-gradient(180deg, #fffdf5 0%, #fce8b2 100%);
+      border-color: #442c1a;
+      box-shadow: 0 2.5px 0 #c99d4a;
+    }
+    .style-card.is-locked {
+      background: #f4eee4;
+      border-color: #d8cbb8;
+      opacity: 0.78;
+    }
+    .style-thumb {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      border: 1.5px solid rgba(68, 44, 26, 0.22);
+    }
+    .style-thumb img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      display: block;
+    }
+    .style-card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .style-card-name {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #3d2514;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .style-card-meta {
+      font-size: 10px;
+      font-weight: 900;
+      color: #8c6642;
+    }
+    .style-card.is-active .style-card-meta { color: #b56510; }
+    .style-card.is-locked .style-card-meta { color: #8c6642; }
+
+    /* Progress Cheer Bear Banner */
+    .tidy-cheer-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 122px;
+      transform: translate(-50%, 16px) scale(0.94);
+      z-index: 42;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px 6px 8px;
+      border-radius: 999px;
+      background: rgba(255, 251, 240, 0.96);
+      border: 2px solid #442c1a;
+      box-shadow: 0 4px 0 rgba(68, 44, 26, 0.2), 0 8px 18px rgba(45, 28, 12, 0.18);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1);
+      max-width: min(88%, 320px);
+    }
+    .tidy-cheer-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .tidy-cheer-bear {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .tidy-cheer-text {
+      font-size: 12px;
+      font-weight: 900;
+      color: #442c1a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* ===== Cozy Level Entry Scene Transition Curtain ===== */
     .scene-transition {
       position: absolute;
@@ -4117,7 +4318,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-B_GmdUMH.js"></script>
+  <script type="module" crossorigin src="./chunks/index-CVy6g94d.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -4190,6 +4391,18 @@
         </div>
 
         <div class="home-top-right">
+          <button id="btnHomeStyle" class="home-share-wrap" type="button" title="Style">
+            <span class="home-style-circle" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path d="M14 4.8 C8.5 4.8 4.4 8.7 4.4 13.7 C4.4 18.6 8.3 22.3 13.2 22.3 H15.4 C16.7 22.3 17.5 21.4 17.5 20.3 C17.5 19.6 17.1 19.1 16.8 18.7 C16.4 18.2 16.7 17.4 17.4 17.4 H19.2 C21.9 17.4 23.6 15.6 23.6 13.1 C23.6 8.4 19.3 4.8 14 4.8 Z" fill="#fff7e2" stroke="#442c1a" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="9.6" cy="12.2" r="1.7" fill="#f07e67"/>
+                <circle cx="13.4" cy="9.4" r="1.7" fill="#ffcf4b"/>
+                <circle cx="17.8" cy="10.4" r="1.7" fill="#67bca5"/>
+                <circle cx="10.2" cy="16.5" r="1.6" fill="#9a8ae2"/>
+              </svg>
+            </span>
+            <span id="homeStyleLabel" class="home-share-label">Style</span>
+          </button>
           <button id="btnHomeRank" class="home-share-wrap" type="button" title="Leaderboard">
             <span class="home-rank-circle" aria-hidden="true">
               <svg viewBox="0 0 28 28" fill="none">
@@ -4492,6 +4705,37 @@
           <div id="rankFootNote" class="rank-foot-note"></div>
         </div>
       </div>
+    </div>
+
+    <!-- Cozy Style Studio Modal (Box Skins, Atmosphere FX, Time-of-Day Lighting) -->
+    <div id="styleOverlay" class="cute-modal-overlay style-overlay hidden">
+      <div class="cute-modal-card style-modal-card">
+        <div class="cute-modal-banner">
+          <span id="styleModalTitle" class="sticker-title">Cozy Style</span>
+          <button id="btnStyleClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="style-modal-body">
+          <div id="styleSubtitle" class="style-subtitle">Unlock skins &amp; moods with earned ★</div>
+          <div class="style-section">
+            <div id="styleBoxSecTitle" class="style-sec-title">Storage Boxes</div>
+            <div id="styleBoxGrid" class="style-box-grid"></div>
+          </div>
+          <div class="style-section">
+            <div id="styleFxSecTitle" class="style-sec-title">Scene Atmosphere</div>
+            <div id="styleFxGrid" class="style-chip-grid"></div>
+          </div>
+          <div class="style-section">
+            <div id="styleLightSecTitle" class="style-sec-title">Time-of-Day Light</div>
+            <div id="styleLightGrid" class="style-chip-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Level Progress Cheer Bear Toast -->
+    <div id="tidyCheerBanner" class="tidy-cheer-banner" aria-hidden="true">
+      <img id="tidyCheerBear" class="tidy-cheer-bear" src="./assets/ui/bear_ch1.webp?v=td11" alt="" />
+      <span id="tidyCheerText" class="tidy-cheer-text"></span>
     </div>
 
     <!-- Cozy Level Entry Scene Transition Curtain -->
