@@ -297,29 +297,11 @@
       margin-top: -1px;
     }
 
-    .btn-next-pill {
-      pointer-events: auto;
-      min-width: 68px;
-      max-width: 84px;
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: 2.2px solid #442c1a;
-      background: linear-gradient(180deg, #fcf4e4 0%, #f1dfb8 100%);
-      box-shadow: 0 2.5px 0 #c9a778, 0 4px 5px rgba(68, 44, 26, 0.2);
-      color: #3a2417;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.2px;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-family: inherit;
-      transition: transform 0.08s ease;
+    .nav-right-spacer {
+      width: 76px;
+      flex-shrink: 0;
+      pointer-events: none;
     }
-    .btn-next-pill:active { transform: translateY(1.5px) scale(0.96); }
 
     /* Row 2: Compact Authentic Plan-1 Hand-Drawn Boxes (true undistorted aspect ratio!) */
     .boxes-row {
@@ -3284,7 +3266,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-HQy2J3sO.js"></script>
+  <script type="module" crossorigin src="./chunks/index-BAfvBLh5.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -3330,7 +3312,7 @@
           <span id="levelTitle" class="ribbon-title">My Desk · Lv.1</span>
         </div>
 
-        <button id="btnLevelSwitch" class="btn-next-pill" type="button" data-i18n="hudNext">Next</button>
+        <div class="nav-right-spacer" aria-hidden="true"></div>
       </div>
 
       <div id="boxesRow" class="boxes-row"></div>
