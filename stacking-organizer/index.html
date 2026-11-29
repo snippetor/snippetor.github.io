@@ -2602,7 +2602,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-CjdAghSU.js"></script>
+  <script type="module" crossorigin src="./chunks/index-BMiY38nw.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -3013,5 +3013,27 @@
     </div>
   </div>
 
+  <script>
+    (function () {
+      var recoveredKey = 'tidy_diary_boot_reload_ts';
+      function tryRecover() {
+        if (window.__TIDY_BOOT_OK) return;
+        try {
+          var last = Number(sessionStorage.getItem(recoveredKey) || '0');
+          if (Date.now() - last < 15000) return;
+          sessionStorage.setItem(recoveredKey, String(Date.now()));
+        } catch (e) {}
+        var url = new URL(window.location.href);
+        url.searchParams.set('_r', String(Date.now()));
+        window.location.replace(url.toString());
+      }
+      window.addEventListener('vite:preloadError', tryRecover);
+      window.addEventListener('error', function (ev) {
+        var t = ev && ev.target;
+        if (t && t.tagName === 'SCRIPT') tryRecover();
+      }, true);
+      window.setTimeout(tryRecover, 6500);
+    })();
+  </script>
 </body>
 </html>
