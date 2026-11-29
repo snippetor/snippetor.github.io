@@ -1284,7 +1284,184 @@
       transform: translate(-50%, -53%);
       font-size: 12.5px;
       font-weight: 900;
-      color: #3d281a;
+      color: #fffdf8;
+      text-shadow: 0 1px 0 #7a2d1f;
+      font-variant-numeric: tabular-nums;
+    }
+    .stamina-pill.is-low {
+      background: linear-gradient(180deg, #fff1ec 0%, #ffd9ce 100%);
+      border-color: #9e3828;
+      color: #7d2618;
+    }
+    .stamina-pill-txt {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stamina-plus-dot {
+      width: 19px;
+      height: 19px;
+      margin-left: -2px;
+      margin-right: -4px;
+      border-radius: 50%;
+      background: #47c5b8;
+      border: 1.8px solid #442c1a;
+      color: #fffdf8;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1.5px 0 rgba(68, 44, 26, 0.2);
+      flex-shrink: 0;
+    }
+    .stamina-plus-dot.hidden { display: none; }
+
+    /* Victory Modal Stamina Bonus Pill */
+    .win-stamina-bonus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin: 0 auto 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fff1ec 0%, #ffd8cc 100%);
+      border: 1.8px solid #b54533;
+      color: #8f2d1e;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 2px 0 rgba(181, 69, 51, 0.18);
+      animation: shardCardIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
+    }
+    .win-stamina-bonus.hidden { display: none; }
+
+    /* ===== Energy / Stamina Refill Modal ===== */
+    .stamina-overlay {
+      z-index: 112;
+      padding: 12px;
+    }
+    .cute-modal-card.stamina-modal-card {
+      width: min(94%, 352px);
+      max-width: 352px;
+    }
+    .stamina-modal-body {
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .stamina-hearts-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 0 2px;
+    }
+    .stamina-heart-slot {
+      width: 38px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .stamina-heart-slot.is-filled {
+      filter: drop-shadow(0 3px 2px rgba(180, 56, 42, 0.24));
+    }
+    .stamina-heart-slot.is-empty {
+      opacity: 0.45;
+      transform: scale(0.92);
+    }
+    .stamina-heart-slot.is-pop {
+      animation: staminaHeartPop 0.42s cubic-bezier(0.34, 1.65, 0.64, 1) both;
+    }
+    @keyframes staminaHeartPop {
+      0% { transform: scale(0.6); }
+      65% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .stamina-status-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #f5e7d0;
+      border: 1.6px solid #d5ba94;
+      color: #5c3e22;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .stamina-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 2px;
+    }
+    .stamina-act-btn {
+      width: 100%;
+      height: 48px;
+      padding: 0 13px;
+      border-radius: 14px;
+      border: 2.2px solid #442c1a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #3d2514;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.14s ease;
+    }
+    .stamina-act-btn:active:not(:disabled) { transform: translateY(2px); }
+    .stamina-act-btn:disabled {
+      opacity: 0.56;
+      cursor: default;
+    }
+    .stamina-act-btn.is-amber {
+      background: linear-gradient(180deg, #ffe08a 0%, #f5b942 100%);
+      box-shadow: 0 3.5px 0 #b87a1c;
+    }
+    .stamina-act-btn.is-mint {
+      background: linear-gradient(180deg, #c6f3ea 0%, #86d8cc 100%);
+      box-shadow: 0 3.5px 0 #2e8a7e;
+    }
+    .stamina-act-btn.is-peach {
+      background: linear-gradient(180deg, #ffe3d3 0%, #f7bda0 100%);
+      box-shadow: 0 3.5px 0 #b86c4a;
+    }
+    .stamina-act-icon {
+      font-size: 19px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .stamina-act-label {
+      flex: 1;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stamina-act-reward {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 252, 245, 0.92);
+      border: 1.6px solid #442c1a;
+      font-size: 12px;
+      font-weight: 900;
+      color: #c23f2d;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stamina-rules-foot {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8a6a4a;
+      line-height: 1.45;
+      padding: 2px 2px 0;
     }
 
     .home-share-wrap {
@@ -3277,7 +3454,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-RzLXvsZ4.js"></script>
+  <script type="module" crossorigin src="./chunks/index-CQjvRHBy.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -3342,9 +3519,10 @@
               <svg viewBox="0 0 36 34">
                 <path d="M18 31 C18 31 4 22.4 4 12.2 C4 7.3 7.7 4 12.2 4 C15.0 4 17.0 5.5 18 7.4 C19.0 5.5 21.0 4 23.8 4 C28.3 4 32 7.3 32 12.2 C32 22.4 18 31 18 31 Z" fill="#f07e67" stroke="#442c1a" stroke-width="2.6" stroke-linejoin="round"/>
               </svg>
-              <span class="stamina-heart-num">5</span>
+              <span id="homeStaminaNum" class="stamina-heart-num">5</span>
             </span>
-            <span data-i18n="homeStaminaFull">Full Energy</span>
+            <span id="homeStaminaText" class="stamina-pill-txt">Full Energy</span>
+            <span id="homeStaminaPlus" class="stamina-plus-dot hidden" aria-hidden="true">+</span>
           </button>
         </div>
 
@@ -3514,6 +3692,38 @@
         </div>
         <div class="lang-modal-body">
           <div id="langGrid" class="lang-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Energy / Stamina Refill Modal -->
+    <div id="staminaOverlay" class="cute-modal-overlay stamina-overlay hidden">
+      <div class="cute-modal-card stamina-modal-card">
+        <div class="cute-modal-banner">
+          <span id="staminaModalTitle" class="sticker-title">Energy</span>
+          <button id="btnStaminaClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="stamina-modal-body">
+          <div id="staminaHeartsRow" class="stamina-hearts-row" aria-label="Energy Hearts"></div>
+          <div id="staminaStatusPill" class="stamina-status-pill">Full Energy</div>
+          <div class="stamina-actions">
+            <button id="btnStaminaAd" class="stamina-act-btn is-amber" type="button">
+              <span class="stamina-act-icon" aria-hidden="true">🎬</span>
+              <span id="staminaAdLabel" class="stamina-act-label">Watch Video</span>
+              <span id="staminaAdReward" class="stamina-act-reward">+2 ❤️</span>
+            </button>
+            <button id="btnStaminaDaily" class="stamina-act-btn is-mint" type="button">
+              <span class="stamina-act-icon" aria-hidden="true">🍵</span>
+              <span id="staminaDailyLabel" class="stamina-act-label">Daily Tea Refill</span>
+              <span id="staminaDailyReward" class="stamina-act-reward">+3 ❤️</span>
+            </button>
+            <button id="btnStaminaShare" class="stamina-act-btn is-peach" type="button">
+              <span class="stamina-act-icon" aria-hidden="true">💌</span>
+              <span id="staminaShareLabel" class="stamina-act-label">Share with Friends</span>
+              <span id="staminaShareReward" class="stamina-act-reward">+1 ❤️</span>
+            </button>
+          </div>
+          <div id="staminaRulesFoot" class="stamina-rules-foot"></div>
         </div>
       </div>
     </div>
@@ -3750,6 +3960,7 @@
               <span id="winNewRecordBadge" class="win-new-badge hidden" data-i18n="winNewRecord">NEW BEST</span>
             </div>
             <div id="winStarHint" class="win-star-hint"></div>
+            <div id="winStaminaBonus" class="win-stamina-bonus hidden"></div>
           </div>
           <p id="modalDesc" class="hidden" style="font-size:13px;font-weight:700;color:#7a5a3c;margin:0 0 14px;"></p>
           <div id="modalActions"></div>
