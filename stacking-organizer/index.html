@@ -1526,6 +1526,12 @@
       padding: 2px 2px 0;
     }
 
+    .home-top-right {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex-shrink: 0;
+    }
     .home-share-wrap {
       display: flex;
       flex-direction: column;
@@ -1546,12 +1552,351 @@
       display: block;
       filter: drop-shadow(0 3px 3px rgba(68, 44, 26, 0.24));
     }
+    .home-rank-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fff6db 0%, #f6d57a 100%);
+      border: 2.3px solid #442c1a;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.72),
+        0 3px 0 #c6973c,
+        0 4.5px 6px rgba(68, 44, 26, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .home-rank-circle svg {
+      width: 23px;
+      height: 23px;
+      display: block;
+    }
     .home-share-label {
       font-size: 12.5px;
       font-weight: 800;
       color: #442c1a;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       text-shadow: 0 1px 0 rgba(255, 240, 212, 0.55);
+      white-space: nowrap;
+    }
+
+    /* Weekly Simulated Leaderboard Modal (Stars & Levels) */
+    .rank-overlay {
+      z-index: 103;
+    }
+    .cute-modal-card.rank-modal-card {
+      width: min(94vw, 396px);
+      max-height: min(88vh, 720px);
+      display: flex;
+      flex-direction: column;
+    }
+    .rank-modal-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .rank-tabs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 7px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #efe2c6;
+      border: 2px solid #d5be93;
+      flex-shrink: 0;
+    }
+    .rank-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: #6f5036;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.08s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .rank-tab-btn:active { transform: scale(0.97); }
+    .rank-tab-btn.is-active {
+      background: linear-gradient(180deg, #fffdf6 0%, #fce8b2 100%);
+      border-color: #442c1a;
+      color: #3d2514;
+      box-shadow: 0 2.5px 0 #c99d4a;
+    }
+    .rank-season-meta {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #876342;
+      background: #f6ecd7;
+      border: 1.5px dashed #d6bc91;
+      border-radius: 999px;
+      padding: 3px 12px;
+      align-self: center;
+      flex-shrink: 0;
+    }
+    .rank-podium {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+      gap: 8px;
+      align-items: end;
+      padding: 6px 2px 2px;
+      flex-shrink: 0;
+    }
+    .rank-podium-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px 9px;
+      border-radius: 16px;
+      border: 2px solid #442c1a;
+      background: linear-gradient(180deg, #fffdf8 0%, #f6ebd4 100%);
+      box-shadow: 0 3.5px 0 rgba(68, 44, 26, 0.22);
+      min-width: 0;
+    }
+    .rank-podium-card.is-first {
+      padding: 12px 6px 11px;
+      background: linear-gradient(180deg, #fff9e3 0%, #f8dc8d 100%);
+      box-shadow: 0 4px 0 #c59234, 0 7px 14px rgba(176, 122, 26, 0.2);
+    }
+    .rank-podium-card.is-second {
+      background: linear-gradient(180deg, #f8fbff 0%, #dfeaf6 100%);
+      box-shadow: 0 3.5px 0 #95aac2;
+    }
+    .rank-podium-card.is-third {
+      background: linear-gradient(180deg, #fff4ea 0%, #f3cfb2 100%);
+      box-shadow: 0 3.5px 0 #be885f;
+    }
+    .rank-podium-card.is-me {
+      outline: 2.5px solid #3ea88e;
+      outline-offset: 1px;
+    }
+    .rank-crown {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 20px;
+      filter: drop-shadow(0 2px 1px rgba(68, 44, 26, 0.22));
+    }
+    .rank-medal-pill {
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1.6px solid #442c1a;
+      background: #fffdf8;
+      color: #442c1a;
+      line-height: 1.3;
+    }
+    .rank-podium-card.is-first .rank-medal-pill {
+      background: #ffcf52;
+    }
+    .rank-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #442c1a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6);
+    }
+    .rank-podium-card.is-first .rank-avatar {
+      width: 40px;
+      height: 40px;
+      font-size: 21px;
+    }
+    .rank-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .rank-podium-name {
+      max-width: 100%;
+      font-size: 12px;
+      font-weight: 900;
+      color: #3d2514;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .rank-podium-score {
+      font-size: 13px;
+      font-weight: 900;
+      color: #b45a16;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .rank-podium-sub {
+      font-size: 10px;
+      font-weight: 800;
+      color: #7c5c3e;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-list {
+      flex: 1;
+      min-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px 3px 4px 1px;
+      overscroll-behavior: contain;
+    }
+    .rank-row {
+      display: grid;
+      grid-template-columns: 34px 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px 7px 8px;
+      border-radius: 14px;
+      border: 1.8px solid #e1cfa9;
+      background: #fffdf7;
+      transition: background 0.14s ease;
+    }
+    .rank-row.is-me {
+      background: linear-gradient(180deg, #ebfbf4 0%, #d4f1e4 100%);
+      border: 2.2px solid #442c1a;
+      box-shadow: 0 2.5px 0 rgba(68, 44, 26, 0.2);
+    }
+    .rank-row-num {
+      font-size: 13px;
+      font-weight: 900;
+      color: #7e5d3e;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-row.is-me .rank-row-num {
+      color: #2c6d59;
+    }
+    .rank-row-info {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .rank-row-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #3e2615;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-row-flag {
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .rank-me-tag {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #47c5b8;
+      border: 1.5px solid #442c1a;
+      color: #fffdf8;
+      flex-shrink: 0;
+      line-height: 1.25;
+    }
+    .rank-row-score-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+    .rank-row-score {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #b45a16;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .rank-row-sub {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #8c6d4d;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .rank-my-bar {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 16px;
+      border: 2.2px solid #442c1a;
+      background: linear-gradient(180deg, #e7faf2 0%, #cceee0 100%);
+      box-shadow: 0 3px 0 #76b49f;
+      cursor: pointer;
+    }
+    .rank-my-top {
+      display: grid;
+      grid-template-columns: auto 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+    }
+    .rank-my-pos {
+      min-width: 38px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #fffdf8;
+      border: 1.8px solid #442c1a;
+      color: #2b6b58;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-my-hint {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #2f6655;
+      background: rgba(255, 253, 248, 0.72);
+      border-radius: 10px;
+      padding: 4px 9px;
+      text-align: center;
+    }
+    .rank-foot-note {
+      flex-shrink: 0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #937150;
+      line-height: 1.3;
+    }
+    @media (max-width: 375px) {
+      .home-top-right { gap: 7px; }
+      .home-share-icon { width: 40px; height: 40px; }
+      .home-rank-circle { width: 39px; height: 39px; }
+      .home-share-label { font-size: 11.5px; }
+      .stamina-pill { padding: 0 11px 0 7px; font-size: 13px; gap: 6px; }
     }
 
     /* Center Hero: Hand-Drawn Title Card + Vertically Stacked Primary Buttons */
@@ -3516,7 +3861,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-BMSVCcVG.js"></script>
+  <script type="module" crossorigin src="./chunks/index-DuZpru1d.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -3588,10 +3933,25 @@
           </button>
         </div>
 
-        <button id="btnHomeShare" class="home-share-wrap" type="button" title="Share">
-          <img class="home-share-icon" src="./assets/ui/btn_share.webp?v=ui3" alt="" />
-          <span class="home-share-label" data-i18n="homeShare">Share</span>
-        </button>
+        <div class="home-top-right">
+          <button id="btnHomeRank" class="home-share-wrap" type="button" title="Leaderboard">
+            <span class="home-rank-circle" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path d="M8.5 5.5 H19.5 V12 C19.5 15.2 17.1 17.6 14 17.6 C10.9 17.6 8.5 15.2 8.5 12 V5.5 Z" fill="#ffcf4b" stroke="#442c1a" stroke-width="2.1" stroke-linejoin="round"/>
+                <path d="M8.5 7.5 H5.4 C5.4 10.7 6.7 12.6 8.8 12.9" stroke="#442c1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M19.5 7.5 H22.6 C22.6 10.7 21.3 12.6 19.2 12.9" stroke="#442c1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M14 17.6 V21.2" stroke="#442c1a" stroke-width="2.2" stroke-linecap="round"/>
+                <rect x="9.5" y="21" width="9" height="3.2" rx="1.4" fill="#d99a3c" stroke="#442c1a" stroke-width="1.9"/>
+                <path d="M14 8.6 L14.8 10.2 L16.6 10.5 L15.3 11.7 L15.6 13.5 L14 12.6 L12.4 13.5 L12.7 11.7 L11.4 10.5 L13.2 10.2 Z" fill="#fff9e3"/>
+              </svg>
+            </span>
+            <span id="homeRankLabel" class="home-share-label">Rank</span>
+          </button>
+          <button id="btnHomeShare" class="home-share-wrap" type="button" title="Share">
+            <img class="home-share-icon" src="./assets/ui/btn_share.webp?v=ui3" alt="" />
+            <span class="home-share-label" data-i18n="homeShare">Share</span>
+          </button>
+        </div>
       </div>
 
       <div class="home-center-stack">
@@ -3834,6 +4194,33 @@
           <button id="btnAlbumDetailClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
         </div>
         <div id="albumDetailBody" class="album-detail-body"></div>
+      </div>
+    </div>
+
+    <!-- Weekly Leaderboard Modal (Stars & Levels) -->
+    <div id="rankOverlay" class="cute-modal-overlay rank-overlay hidden">
+      <div class="cute-modal-card rank-modal-card">
+        <div class="cute-modal-banner">
+          <span id="rankModalTitle" class="sticker-title">Leaderboard</span>
+          <button id="btnRankClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="rank-modal-body">
+          <div class="rank-tabs" role="tablist">
+            <button id="tabRankStars" class="rank-tab-btn is-active" type="button" role="tab" aria-selected="true">
+              <span aria-hidden="true">⭐</span>
+              <span id="tabRankStarsLabel">Star Rank</span>
+            </button>
+            <button id="tabRankLevels" class="rank-tab-btn" type="button" role="tab" aria-selected="false">
+              <span aria-hidden="true">🏁</span>
+              <span id="tabRankLevelsLabel">Level Rank</span>
+            </button>
+          </div>
+          <div id="rankSeasonMeta" class="rank-season-meta">Season #1</div>
+          <div id="rankPodium" class="rank-podium"></div>
+          <div id="rankList" class="rank-list"></div>
+          <div id="rankMyBar" class="rank-my-bar" role="button" tabindex="0"></div>
+          <div id="rankFootNote" class="rank-foot-note"></div>
+        </div>
       </div>
     </div>
 
