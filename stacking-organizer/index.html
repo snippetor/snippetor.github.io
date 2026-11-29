@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Tidy Diary</title>
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" data-optional="true"></script>
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/nunito-latin.woff2?v=f1" />
   <link rel="preload" as="image" href="./assets/backgrounds/home_wood.webp?v=ui4" />
   <link rel="preload" as="image" href="./assets/ui/home_logo_blank.webp?v=ui6" />
@@ -32,32 +33,64 @@
       width: 100%;
       height: 100%;
       height: 100dvh;
-      background: #2b221b;
+      background: #4e3521;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      position: relative;
       font-family: "Nunito", "PingFang SC", "Hiragino Maru Gothic ProN", "Yuanti SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
     }
 
-    /* Full-height responsive mobile container — frameless edge-to-edge desk! */
+    /* Cozy sunlit oak-desk ambient backdrop on desktop / landscape (replaces plain black sidebars) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -32px;
+      background: url("./assets/backgrounds/home_wood.webp?v=ui4") center / cover no-repeat;
+      filter: blur(18px) saturate(1.06) brightness(0.76);
+      transform: scale(1.04);
+      z-index: 0;
+      pointer-events: none;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(255, 229, 174, 0.24) 0%, rgba(255, 210, 138, 0.08) 42%, rgba(46, 28, 14, 0.44) 100%),
+        linear-gradient(125deg, rgba(255, 240, 200, 0.14) 0%, transparent 45%, rgba(36, 20, 10, 0.28) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Full-height responsive mobile container — framed warmly on desktop, edge-to-edge on mobile */
     .game-shell {
       width: min(100vw, calc(100dvh * 0.54));
       max-width: 480px;
-      height: 100dvh;
-      max-height: 100dvh;
+      height: calc(100dvh - 16px);
+      max-height: calc(100dvh - 16px);
       position: relative;
+      z-index: 1;
       border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5), 0 0 0 2.5px #432d1c;
+      box-shadow:
+        0 26px 64px rgba(32, 18, 8, 0.56),
+        0 0 0 3px #4a311d,
+        0 0 0 6px rgba(255, 236, 198, 0.22);
       background: #d8a56e;
     }
 
     @media (max-width: 540px) {
+      body::before,
+      body::after {
+        display: none;
+      }
       .game-shell {
         width: 100vw;
         max-width: 100vw;
         height: 100dvh;
+        max-height: 100dvh;
         border-radius: 0;
         box-shadow: none;
       }
@@ -4518,7 +4551,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-Bi7N70S_.js"></script>
+  <script type="module" crossorigin src="./chunks/index-BB4V4nXn.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -5149,7 +5182,7 @@
       window.addEventListener('vite:preloadError', tryRecover);
       window.addEventListener('error', function (ev) {
         var t = ev && ev.target;
-        if (t && t.tagName === 'SCRIPT') tryRecover();
+        if (t && t.tagName === 'SCRIPT' && !t.hasAttribute('data-optional')) tryRecover();
       }, true);
       window.setTimeout(tryRecover, 6500);
     })();
