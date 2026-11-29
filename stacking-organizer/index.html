@@ -1685,42 +1685,147 @@
       display: flex;
       align-items: center;
     }
-    .cute-select-wrap {
-      position: relative;
+    .lang-trigger-btn {
       flex: 1;
-      height: 34px;
+      height: 38px;
+      padding: 0 11px 0 8px;
+      border-radius: 12px;
+      border: 2.2px solid #4a311d;
+      background: linear-gradient(180deg, #fffdf8 0%, #f9ecd7 100%);
+      box-shadow: 0 3px 0 rgba(74, 49, 29, 0.24), inset 0 2px 0 rgba(255, 255, 255, 0.8);
       display: flex;
       align-items: center;
-    }
-    .cute-select {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 34px;
-      padding: 0 32px 0 12px;
-      border-radius: 10px;
-      border: 2px solid #596964;
-      background: #fff9ef;
-      box-shadow: 0 2px 0 rgba(74, 49, 29, 0.16);
+      gap: 8px;
       color: #442c1a;
       font-family: inherit;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
-      outline: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-    .cute-select:focus {
-      border-color: #38b5ab;
+    .lang-trigger-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(74, 49, 29, 0.24);
     }
-    .cute-select-arrow {
-      position: absolute;
-      right: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 12px;
-      height: 12px;
-      pointer-events: none;
-      color: #6d4f34;
+    .lang-trigger-badge {
+      min-width: 26px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 7px;
+      background: #e1f6f3;
+      border: 1.6px solid #3c8c85;
+      color: #215e59;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lang-trigger-label {
+      flex: 1;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lang-trigger-chevron {
+      width: 14px;
+      height: 14px;
+      color: #7c5838;
+      flex-shrink: 0;
+    }
+
+    /* ===== Game-Styled Language Picker Modal ===== */
+    .lang-overlay {
+      z-index: 108;
+    }
+    .lang-modal-card {
+      width: min(92%, 352px);
+    }
+    .lang-modal-body {
+      padding: 16px 14px 18px;
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .lang-opt-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 13px;
+      background: #fffaf0;
+      border: 2px solid #d9c2a2;
+      box-shadow: 0 3px 0 #d9c2a2;
+      color: #4a311d;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .lang-opt-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d9c2a2;
+    }
+    .lang-opt-btn.is-active {
+      background: linear-gradient(180deg, #ebfcf9 0%, #ccf3ee 100%);
+      border-color: #2b8f86;
+      box-shadow: 0 3px 0 #2b8f86, 0 0 0 2px rgba(79, 212, 203, 0.28);
+      color: #1d5752;
+    }
+    .lang-opt-badge {
+      min-width: 26px;
+      height: 22px;
+      padding: 0 4px;
+      border-radius: 7px;
+      background: #f5e6cc;
+      border: 1.5px solid #bfa17c;
+      color: #5e3f23;
+      font-size: 10.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lang-opt-btn.is-active .lang-opt-badge {
+      background: #fffdf8;
+      border-color: #2b8f86;
+      color: #1f6b64;
+    }
+    .lang-opt-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lang-opt-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #2bb5a8;
+      border: 1.5px solid #1d5752;
+      color: #fffdf8;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.12s ease, transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lang-opt-btn.is-active .lang-opt-check {
+      opacity: 1;
+      transform: scale(1);
     }
     .cute-range {
       -webkit-appearance: none;
@@ -3179,7 +3284,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-DMlrpthn.js"></script>
+  <script type="module" crossorigin src="./chunks/index-BPPeUEj5.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -3360,12 +3465,13 @@
                 </svg>
                 <span data-i18n="settingsLanguage">Language</span>
               </div>
-              <div class="cute-select-wrap">
-                <select id="selectLanguage" class="cute-select" aria-label="Language"></select>
-                <svg class="cute-select-arrow" viewBox="0 0 12 12" aria-hidden="true">
-                  <path d="M2 4 L6 8.5 L10 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <button id="btnLanguagePicker" class="lang-trigger-btn" type="button" aria-haspopup="dialog">
+                <span id="langTriggerBadge" class="lang-trigger-badge">EN</span>
+                <span id="langTriggerLabel" class="lang-trigger-label">English</span>
+                <svg class="lang-trigger-chevron" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M5 3 L9.5 7 L5 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-              </div>
+              </button>
             </div>
           </div>
 
@@ -3402,6 +3508,19 @@
           <div class="settings-footer-meta">
             <span>0.4.0</span>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game-Styled Language Picker Modal -->
+    <div id="langOverlay" class="cute-modal-overlay lang-overlay hidden">
+      <div class="cute-modal-card lang-modal-card">
+        <div class="cute-modal-banner">
+          <span class="sticker-title" data-i18n="settingsLanguage">Language</span>
+          <button id="btnLangClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="lang-modal-body">
+          <div id="langGrid" class="lang-grid"></div>
         </div>
       </div>
     </div>
