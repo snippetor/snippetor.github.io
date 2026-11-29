@@ -3180,6 +3180,9 @@
       align-items: center;
       justify-content: center;
       padding-bottom: 8%;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.24s ease-out, transform 0.24s ease-out;
     }
     .loading-progress-wrap {
       width: min(78%, 272px);
@@ -3188,6 +3191,14 @@
       align-items: center;
       gap: 11px;
       flex-shrink: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.24s ease-out, transform 0.24s ease-out;
+    }
+    .loading-screen.is-ready .loading-logo-wrap,
+    .loading-screen.is-ready .loading-progress-wrap {
+      opacity: 1;
+      transform: translateY(0);
     }
     .loading-bar-track {
       width: 100%;
@@ -3266,18 +3277,18 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-BAfvBLh5.js"></script>
+  <script type="module" crossorigin src="./chunks/index-RzLXvsZ4.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
-    <!-- Loading Screen (Shown Until All Assets Finish Loading) -->
+    <!-- Loading Screen (Pure background first, then fades in localized logo & progress bar) -->
     <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite">
       <div class="loading-logo-wrap">
         <div class="logo-card-wrap">
           <img class="logo-card-bg" src="./assets/ui/home_logo_blank.webp?v=ui6" alt="" />
           <div class="logo-card-text">
-            <span class="logo-main-txt" data-i18n="logoMain">Tidy Diary</span>
-            <span class="logo-sub-txt" data-i18n="logoSub">COZY SORTING</span>
+            <span class="logo-main-txt" data-i18n="logoMain"></span>
+            <span class="logo-sub-txt" data-i18n="logoSub"></span>
           </div>
         </div>
       </div>
@@ -3286,7 +3297,7 @@
           <div id="loadingBarFill" class="loading-bar-fill"></div>
         </div>
         <div class="loading-meta">
-          <span id="loadingTip">Opening your cozy room...</span>
+          <span id="loadingTip"></span>
           <span id="loadingPct" class="loading-pct">0%</span>
         </div>
       </div>
