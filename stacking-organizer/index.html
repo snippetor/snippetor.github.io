@@ -2955,6 +2955,17 @@
     .bonus-stage-btn.is-cleared {
       background: linear-gradient(180deg, #eefbf4 0%, #d4f1e2 100%);
     }
+    .bonus-stage-btn.is-locked {
+      background: #f1e9dd;
+      border-color: #cfc0ab;
+      box-shadow: 0 2px 0 rgba(130, 102, 74, 0.2);
+      color: #9e876e;
+      opacity: 0.78;
+    }
+    .bonus-stage-btn.is-locked .bonus-stage-stars {
+      color: #9e876e;
+      font-size: 11px;
+    }
     .bonus-stage-num {
       font-size: 12px;
       font-weight: 900;
@@ -3035,6 +3046,37 @@
       border-color: #4a311d;
       color: #3d2514;
       box-shadow: 0 2.5px 0 #4a311d;
+    }
+    .diary-ch-tab.is-locked {
+      background: #efe7da;
+      border-color: #d6c8b4;
+      color: #9b846b;
+    }
+    .diary-ch-tab.is-locked.is-active {
+      background: #f7efe2;
+      border-color: #7c6248;
+      color: #6b5239;
+      box-shadow: 0 2.5px 0 #7c6248;
+    }
+    .diary-story-btn.is-locked {
+      background: #efe7da;
+      border-color: #d6c8b4;
+      color: #9b846b;
+      opacity: 0.85;
+    }
+    .diary-hero-lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #efe3cf;
+      border: 1.4px solid #c9b293;
+      color: #7a5c3d;
+      font-size: 10.5px;
+      font-weight: 900;
+      width: fit-content;
     }
     .diary-ch-dot {
       width: 9px;
@@ -3160,6 +3202,21 @@
       background: linear-gradient(180deg, #fff5cf 0%, #ffd982 100%);
       border-color: #b56c18;
       box-shadow: 0 2.5px 0 #b56c18;
+    }
+    .diary-lvl-tile.is-locked {
+      background: #f2ebe0;
+      border-color: #d6c8b6;
+      box-shadow: 0 2px 0 #d6c8b6;
+      color: #a38e77;
+      opacity: 0.82;
+    }
+    .diary-lvl-tile.is-locked .diary-lvl-mark {
+      color: #a38e77;
+      font-size: 11px;
+    }
+    .diary-lvl-tile.is-locked .diary-photo-pin {
+      opacity: 0.55;
+      filter: grayscale(0.45);
     }
     .diary-lvl-num {
       font-size: 14.5px;
@@ -3619,6 +3676,13 @@
       cursor: pointer;
     }
     .album-detail-cta:active { transform: translateY(2px); }
+    .album-detail-cta.is-locked {
+      background: linear-gradient(180deg, #e5dac9 0%, #d4c6b0 100%);
+      border-color: #8c765c;
+      box-shadow: 0 3px 0 #9f8a70;
+      color: #6b553d;
+      text-shadow: none;
+    }
 
     /* ===== Cozy Style Studio Modal & Progress Cheer Banner ===== */
     .home-style-circle {
@@ -4364,7 +4428,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-Bx7XqRn5.js"></script>
+  <script type="module" crossorigin src="./chunks/index-BcsfWohu.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -4688,7 +4752,7 @@
             <div class="diary-top-bar">
               <button id="btnDiaryPrologue" class="diary-story-btn" type="button">📖 <span id="diaryPrologueLabel">Prologue</span></button>
               <span id="diaryProgressPill" class="diary-progress-pill">0 / 500</span>
-              <button id="btnDiaryEpilogue" class="diary-story-btn is-gold" type="button">🍁 <span id="diaryEpilogueLabel">Epilogue</span></button>
+              <button id="btnDiaryEpilogue" class="diary-story-btn is-gold" type="button"><span id="diaryEpilogueIcon">🍁</span> <span id="diaryEpilogueLabel">Epilogue</span></button>
             </div>
             <div id="diaryChapterTabs" class="diary-chapter-tabs"></div>
             <div id="diaryChapterHero" class="diary-chapter-hero"></div>
