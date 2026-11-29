@@ -1403,16 +1403,17 @@
 
     .home-btn-stack {
       width: 100%;
-      max-width: 256px;
+      max-width: 292px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
     }
 
     /* 1. Start Game Primary Mint Pill + Hanging Serrated Level Progress Tag */
     .home-start-group {
       width: 100%;
+      max-width: 256px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1492,40 +1493,58 @@
       white-space: nowrap;
     }
 
-    /* 2. Level List Cream Pill + Tilted Peach Washi-Tape Tag */
-    .home-levels-wrap {
+    /* 2. Secondary Home Row: Memories (Cream) + Photo Album (Warm Peach) side-by-side */
+    .home-secondary-row {
+      width: min(100%, 288px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .home-levels-wrap,
+    .home-album-wrap {
       position: relative;
       width: 100%;
     }
-    .home-levels-btn {
+    .home-levels-btn,
+    .home-album-btn {
       position: relative;
       width: 100%;
-      height: 58px;
+      height: 54px;
+      padding: 0 10px;
       border-radius: 999px;
       background: linear-gradient(180deg, #fcf1d4 0%, #f5e0b0 100%);
       border: 2.4px solid #442c1a;
       box-shadow:
         inset 0 2.5px 0 rgba(255, 255, 255, 0.62),
-        0 5px 0 #d5b67c,
-        0 7.5px 0 #442c1a,
-        0 12px 18px rgba(68, 44, 26, 0.18);
+        0 4.5px 0 #d5b67c,
+        0 7px 0 #442c1a,
+        0 10px 16px rgba(68, 44, 26, 0.18);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 6px;
       cursor: pointer;
       font-family: inherit;
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-    .home-levels-btn::before {
+    .home-album-btn {
+      background: linear-gradient(180deg, #ffe7d6 0%, #f7cab0 100%);
+      box-shadow:
+        inset 0 2.5px 0 rgba(255, 255, 255, 0.58),
+        0 4.5px 0 #d49a7c,
+        0 7px 0 #442c1a,
+        0 10px 16px rgba(68, 44, 26, 0.18);
+    }
+    .home-levels-btn::before,
+    .home-album-btn::before {
       content: '';
       position: absolute;
-      left: 22px;
-      top: 7px;
-      width: 28px;
-      height: 5px;
+      left: 16px;
+      top: 6px;
+      width: 22px;
+      height: 4.5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.62);
       pointer-events: none;
     }
     .home-levels-btn:active {
@@ -1535,33 +1554,66 @@
         0 2px 0 #d5b67c,
         0 4.5px 0 #442c1a;
     }
-    .home-levels-btn svg {
-      width: 22px;
-      height: 22px;
+    .home-album-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.42),
+        0 2px 0 #d49a7c,
+        0 4.5px 0 #442c1a;
+    }
+    .home-levels-btn svg,
+    .home-album-btn svg {
+      width: 20px;
+      height: 20px;
       flex-shrink: 0;
     }
     .home-levels-text {
-      font-size: clamp(16.5px, 4.6vw, 20px);
+      font-size: clamp(13.5px, 3.9vw, 16px);
       font-weight: 900;
       color: #3a2417;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.3px;
       white-space: nowrap;
+    }
+    .home-album-badge {
+      position: absolute;
+      right: -4px;
+      top: -9px;
+      z-index: 3;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fff8ea;
+      border: 1.8px solid #442c1a;
+      box-shadow: 0 2px 0 rgba(68, 44, 26, 0.22);
+      font-size: 10px;
+      font-weight: 900;
+      color: #5c3a1e;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .home-album-badge.has-new {
+      background: linear-gradient(180deg, #ff8f6b 0%, #ea6344 100%);
+      color: #fffdf8;
+      animation: albumBadgePulse 1.5s ease-in-out infinite;
+    }
+    @keyframes albumBadgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
     }
 
     .washi-new-tag {
       position: absolute;
-      right: -8px;
-      top: -11px;
+      right: -6px;
+      top: -10px;
       z-index: 3;
-      padding: 3px 11px;
+      padding: 2px 8px;
       background: linear-gradient(180deg, #f8c6a6 0%, #f0b38d 100%);
       border: 1.8px solid #442c1a;
       border-radius: 3px;
-      transform: rotate(22deg);
-      font-size: 11.5px;
+      transform: rotate(16deg);
+      font-size: 10px;
       font-weight: 900;
       color: #442c1a;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       box-shadow: 0 2px 4px rgba(68, 44, 26, 0.22);
       pointer-events: none;
     }
@@ -2154,6 +2206,421 @@
     }
     .diary-lvl-stars .s-on { color: #eb9d18; }
     .diary-lvl-stars .s-off { color: #d6c5ad; }
+    .diary-photo-pin {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #fff5df;
+      border: 1.5px solid #4a311d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      line-height: 1;
+      box-shadow: 0 1.5px 0 rgba(74, 49, 29, 0.22);
+      pointer-events: none;
+    }
+    .diary-photo-pin.is-collected {
+      background: #ffd97d;
+    }
+
+    /* ===== Victory Modal Photo Shard Reward Strip ===== */
+    .win-shard-reward {
+      width: 100%;
+      margin: 0 auto 12px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fff8e6 0%, #ffeed4 100%);
+      border: 2px solid #4a311d;
+      box-shadow: 0 3px 0 rgba(74, 49, 29, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      animation: shardCardIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.28s both;
+      transition: transform 0.08s ease;
+    }
+    .win-shard-reward:active { transform: translateY(1.5px) scale(0.985); }
+    .win-shard-reward.is-complete {
+      background: linear-gradient(135deg, #fff7d4 0%, #ffe29e 100%);
+      border-color: #b86f16;
+      box-shadow: 0 3px 0 rgba(184, 111, 22, 0.28), 0 0 14px rgba(255, 200, 68, 0.4);
+    }
+    @keyframes shardCardIn {
+      0% { transform: scale(0.86) translateY(8px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .win-shard-polaroid {
+      position: relative;
+      width: 68px;
+      padding: 3px 3px 7px;
+      border-radius: 6px;
+      background: #fffdf8;
+      border: 1.8px solid #4a311d;
+      box-shadow: 0 2px 0 rgba(74, 49, 29, 0.18);
+      transform: rotate(-2.5deg);
+      flex-shrink: 0;
+    }
+    .win-shard-img-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #eadcc7;
+    }
+    .win-shard-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .win-shard-mini-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .win-shard-mini-cell {
+      position: relative;
+      border: 0.5px solid rgba(255, 250, 240, 0.55);
+    }
+    .win-shard-mini-cell.is-locked {
+      background: rgba(242, 231, 212, 0.94);
+    }
+    .win-shard-mini-cell.is-just-unlocked {
+      background: transparent;
+      box-shadow: inset 0 0 0 2px #ffcf45, 0 0 10px rgba(255, 207, 69, 0.85);
+      animation: shardFlipReveal 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
+    }
+    @keyframes shardFlipReveal {
+      0% { background: rgba(255, 230, 140, 0.95); transform: scale(1.18); }
+      55% { background: rgba(255, 244, 188, 0.45); transform: scale(1.04); }
+      100% { background: transparent; transform: scale(1); }
+    }
+    .win-shard-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .win-shard-eyebrow {
+      font-size: 11px;
+      font-weight: 900;
+      color: #c76b18;
+      line-height: 1.2;
+    }
+    .win-shard-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #3d2514;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .win-shard-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 1px;
+    }
+    .win-shard-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #7c5838;
+    }
+    .win-shard-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #dfd0b8;
+      border: 1.2px solid #8a6a4a;
+    }
+    .win-shard-dot.is-on {
+      background: #f5aa28;
+      border-color: #4a311d;
+    }
+    .win-shard-link {
+      font-size: 11px;
+      font-weight: 900;
+      color: #2f8b81;
+      white-space: nowrap;
+    }
+
+    /* ===== Scrapbook Photo Album Modal ===== */
+    .album-modal-card {
+      width: min(94%, 388px);
+      height: min(588px, 85dvh);
+      max-height: 87dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .album-modal-card > .cute-modal-banner { flex-shrink: 0; }
+    .album-modal-body {
+      flex: 1;
+      min-height: 0;
+      padding: 10px 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .album-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .album-progress-pill {
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: #f5e7d0;
+      border: 1.6px solid #d5ba94;
+      color: #5d3e22;
+      font-size: 12px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .album-grid {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-content: start;
+      gap: 14px 11px;
+      padding: 10px 4px 10px;
+    }
+    .album-polaroid {
+      position: relative;
+      padding: 7px 7px 9px;
+      border-radius: 10px;
+      background: #fffdf8;
+      border: 2px solid #4a311d;
+      box-shadow: 0 3.5px 0 rgba(74, 49, 29, 0.2), 0 6px 12px rgba(56, 36, 18, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transform: rotate(var(--tilt, 0deg));
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .album-polaroid:active { transform: scale(0.96) rotate(0deg); }
+    .album-polaroid.is-complete {
+      background: #fffcf0;
+      border-color: #b56e18;
+      box-shadow: 0 3.5px 0 rgba(181, 110, 24, 0.3), 0 0 0 2px rgba(255, 212, 102, 0.45);
+    }
+    .album-tape {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 44px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--tape, #f5d892);
+      border: 1.5px solid rgba(74, 49, 29, 0.55);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    .album-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid #d9c4a5;
+      background: #efe3cf;
+    }
+    .album-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .album-shard-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .album-shard-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      border: 0.75px solid rgba(255, 250, 240, 0.65);
+    }
+    .album-shard-cell.is-unlocked {
+      background: transparent;
+      border-color: rgba(255, 250, 240, 0.35);
+    }
+    .album-shard-cell.is-locked {
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(230, 216, 194, 0.96) 0px,
+          rgba(230, 216, 194, 0.96) 6px,
+          rgba(242, 232, 214, 0.96) 6px,
+          rgba(242, 232, 214, 0.96) 12px
+        );
+      color: #8a6c4c;
+      font-size: 9.5px;
+      font-weight: 900;
+    }
+    .album-shard-lock-icon {
+      font-size: 11px;
+      opacity: 0.75;
+      line-height: 1;
+    }
+    .album-polaroid.is-complete .album-shard-grid {
+      display: none;
+    }
+    .album-complete-stamp {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: rgba(255, 244, 206, 0.95);
+      border: 1.4px solid #b56e18;
+      color: #8c4d08;
+      font-size: 9px;
+      font-weight: 900;
+      box-shadow: 0 1.5px 3px rgba(68, 44, 26, 0.22);
+    }
+    .album-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 0 1px;
+    }
+    .album-card-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #3d2514;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .album-card-count {
+      font-size: 10px;
+      font-weight: 900;
+      color: #8c6642;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .album-polaroid.is-complete .album-card-count { color: #c77614; }
+
+    /* ===== Full Photo Detail Lightbox ===== */
+    .album-overlay {
+      z-index: 102;
+    }
+    .album-detail-overlay {
+      z-index: 105;
+    }
+    .album-detail-card {
+      width: min(94%, 364px);
+      background: #fffdf5;
+      border: 2.5px solid #4a311d;
+      border-radius: 20px;
+      box-shadow: 0 6px 0 #4a311d, 0 22px 54px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      animation: winCardEnter 0.26s cubic-bezier(0.34, 1.48, 0.64, 1) both;
+    }
+    .album-detail-body {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .album-detail-polaroid {
+      width: 100%;
+      padding: 8px 8px 12px;
+      border-radius: 12px;
+      background: #fffdf9;
+      border: 2px solid #4a311d;
+      box-shadow: 0 4px 0 rgba(74, 49, 29, 0.18);
+    }
+    .album-detail-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1.5px solid #dcc7a8;
+      background: #efe3cf;
+    }
+    .album-detail-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .album-detail-frame .album-shard-cell.is-locked {
+      font-size: 11px;
+      gap: 3px;
+    }
+    .album-detail-frame .album-shard-lock-icon {
+      font-size: 16px;
+    }
+    .album-detail-era {
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(74, 49, 29, 0.4);
+      font-size: 11px;
+      font-weight: 900;
+      color: #4a311d;
+    }
+    .album-detail-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #3a2417;
+      line-height: 1.2;
+    }
+    .album-detail-caption {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6f4e31;
+      line-height: 1.5;
+      padding: 0 4px;
+    }
+    .album-detail-cta {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffcf63 0%, #f5b335 100%);
+      border: 2.4px solid #4a311d;
+      box-shadow: 0 4px 0 #b87416;
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 900;
+      text-shadow: 0 1.4px 0 #8a5612;
+      cursor: pointer;
+    }
+    .album-detail-cta:active { transform: translateY(2px); }
 
     /* ===== Full-Screen Story Cutscene Overlay (Prologue & Epilogue) ===== */
     .story-overlay {
@@ -2602,7 +3069,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-C-GKHbza.js"></script>
+  <script type="module" crossorigin src="./chunks/index-CE0fBMRy.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -2702,16 +3169,30 @@
             </div>
           </div>
 
-          <div class="home-levels-wrap">
-            <button id="btnLevelList" class="home-levels-btn" type="button">
-              <svg viewBox="0 0 26 24" fill="none" aria-hidden="true">
-                <path d="M5 4.2 C5 3.1 5.9 2.2 7 2.2 H19.5 C20.6 2.2 21.5 3.1 21.5 4.2 V19.8 C21.5 20.9 20.6 21.8 19.5 21.8 H7 C5.9 21.8 5 20.9 5 19.8 Z" fill="#fff7e2" stroke="#442c1a" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M8.5 2.2 V21.8" stroke="#442c1a" stroke-width="1.8"/>
-                <path d="M12 8.2 H18 M12 12.2 H18 M12 16.2 H16" stroke="#442c1a" stroke-width="1.8" stroke-linecap="round"/>
-              </svg>
-              <span class="home-levels-text" data-i18n="homeLevels">Memories</span>
-            </button>
-            <span class="washi-new-tag" data-i18n="homeNewTag">NEW</span>
+          <div class="home-secondary-row">
+            <div class="home-levels-wrap">
+              <button id="btnLevelList" class="home-levels-btn" type="button">
+                <svg viewBox="0 0 26 24" fill="none" aria-hidden="true">
+                  <path d="M5 4.2 C5 3.1 5.9 2.2 7 2.2 H19.5 C20.6 2.2 21.5 3.1 21.5 4.2 V19.8 C21.5 20.9 20.6 21.8 19.5 21.8 H7 C5.9 21.8 5 20.9 5 19.8 Z" fill="#fff7e2" stroke="#442c1a" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M8.5 2.2 V21.8" stroke="#442c1a" stroke-width="1.8"/>
+                  <path d="M12 8.2 H18 M12 12.2 H18 M12 16.2 H16" stroke="#442c1a" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="home-levels-text" data-i18n="homeLevels">Memories</span>
+              </button>
+            </div>
+
+            <div class="home-album-wrap">
+              <button id="btnHomeAlbum" class="home-album-btn" type="button">
+                <svg viewBox="0 0 26 24" fill="none" aria-hidden="true">
+                  <rect x="2.5" y="6" width="21" height="15" rx="3.4" fill="#fff7e2" stroke="#442c1a" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M8.5 6 L10 3.3 H16 L17.5 6" fill="#f7cab0" stroke="#442c1a" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="13" cy="13.5" r="4.2" fill="#abdfd0" stroke="#442c1a" stroke-width="2"/>
+                  <circle cx="19" cy="9.6" r="1.2" fill="#f07e67"/>
+                </svg>
+                <span id="homeAlbumLabel" class="home-levels-text">Album</span>
+              </button>
+              <span id="homeAlbumBadge" class="home-album-badge">0/8</span>
+            </div>
           </div>
         </div>
       </div>
@@ -2832,6 +3313,33 @@
           <div id="diaryChapterHero" class="diary-chapter-hero"></div>
           <div id="diaryLevelGrid" class="diary-level-grid"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- Scrapbook Photo Album Modal (8 Chapter Photos × 4 Shards Each) -->
+    <div id="albumOverlay" class="cute-modal-overlay album-overlay hidden">
+      <div class="cute-modal-card album-modal-card">
+        <div class="cute-modal-banner">
+          <span id="albumModalTitle" class="sticker-title">Photo Album</span>
+          <button id="btnAlbumClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="album-modal-body">
+          <div class="album-top-bar">
+            <span id="albumProgressPill" class="album-progress-pill">Photos 0/8 · Pieces 0/32</span>
+          </div>
+          <div id="albumGrid" class="album-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Photo Detail Lightbox -->
+    <div id="albumDetailOverlay" class="cute-modal-overlay album-detail-overlay hidden">
+      <div class="album-detail-card">
+        <div class="cute-modal-banner">
+          <span id="albumDetailHeader" class="sticker-title" style="font-size:21px;letter-spacing:1px;">Memory Photo</span>
+          <button id="btnAlbumDetailClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="albumDetailBody" class="album-detail-body"></div>
       </div>
     </div>
 
@@ -2996,6 +3504,7 @@
                 <div id="winTidiedCount" class="win-tidied-count">54 items tidied</div>
               </div>
             </div>
+            <button id="winShardReward" class="win-shard-reward hidden" type="button"></button>
             <div class="time-label" data-i18n="winTimeLabel">Time Used</div>
             <div class="win-time-row">
               <div class="time-pill">
