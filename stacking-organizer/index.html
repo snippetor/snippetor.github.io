@@ -2654,8 +2654,231 @@
       padding: 12px 14px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       overflow: hidden;
+    }
+    .diary-mode-tabs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #efe2c6;
+      border: 2px solid #d5be93;
+      flex-shrink: 0;
+    }
+    .diary-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: #6f5036;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.08s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .diary-mode-btn:active { transform: scale(0.97); }
+    .diary-mode-btn.is-active {
+      background: linear-gradient(180deg, #fffdf6 0%, #fce8b2 100%);
+      border-color: #442c1a;
+      color: #3d2514;
+      box-shadow: 0 2.5px 0 #c99d4a;
+    }
+    .diary-bonus-pill {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #ffe08a;
+      border: 1.5px solid #442c1a;
+      color: #442c1a;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+    .diary-main-pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+    .diary-main-pane.hidden,
+    .diary-bonus-pane.hidden {
+      display: none !important;
+    }
+    .diary-bonus-pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding: 2px 2px 6px;
+      overscroll-behavior: contain;
+    }
+    .bonus-story-card {
+      border-radius: 16px;
+      border: 2.2px solid #442c1a;
+      background: linear-gradient(180deg, #fffdf7 0%, #f8eed9 100%);
+      box-shadow: 0 3.5px 0 rgba(68, 44, 26, 0.22);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .bonus-story-card.is-locked {
+      background: linear-gradient(180deg, #f8f3e9 0%, #ede3cf 100%);
+      border-color: #b59a74;
+      box-shadow: 0 2.5px 0 rgba(68, 44, 26, 0.14);
+    }
+    .bonus-card-top {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+    .bonus-card-thumb {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 13px;
+      border: 2px solid #442c1a;
+      overflow: hidden;
+      background: #f5e6cc;
+      flex-shrink: 0;
+    }
+    .bonus-card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .bonus-story-card.is-locked .bonus-card-thumb img {
+      filter: grayscale(0.45) brightness(0.84);
+    }
+    .bonus-lock-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(54, 34, 18, 0.34);
+      font-size: 20px;
+    }
+    .bonus-card-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .bonus-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bonus-card-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #3d2514;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bonus-card-status {
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1.5px solid #442c1a;
+      background: #fff8e2;
+      color: #6b430e;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .bonus-card-status.is-unlocked {
+      background: #d5f3e6;
+      color: #1f5f49;
+    }
+    .bonus-card-desc {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7c5c3e;
+      line-height: 1.35;
+    }
+    .bonus-lock-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bonus-lock-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #e4d4b7;
+      border: 1.5px solid #9d7d55;
+      overflow: hidden;
+    }
+    .bonus-lock-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffce54 0%, #f59f33 100%);
+    }
+    .bonus-lock-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: #876342;
+      font-variant-numeric: tabular-nums;
+    }
+    .bonus-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .bonus-stage-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 7px 4px;
+      border-radius: 12px;
+      border: 2px solid #442c1a;
+      background: #fffdf8;
+      box-shadow: 0 2.5px 0 rgba(68, 44, 26, 0.22);
+      color: #3d2514;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .bonus-stage-btn:active { transform: translateY(1.5px); }
+    .bonus-stage-btn.is-cleared {
+      background: linear-gradient(180deg, #eefbf4 0%, #d4f1e2 100%);
+    }
+    .bonus-stage-num {
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .bonus-stage-stars {
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      color: #e4971a;
+      line-height: 1;
     }
     .diary-top-bar {
       display: flex;
@@ -3861,7 +4084,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-DuZpru1d.js"></script>
+  <script type="module" crossorigin src="./chunks/index-CnUjOTUb.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -4150,7 +4373,7 @@
       </div>
     </div>
 
-    <!-- 8-Chapter Memory Diary Directory Modal -->
+    <!-- 10-Chapter Memory Diary + Star-Unlocked Bonus Side Stories Modal -->
     <div id="levelListOverlay" class="cute-modal-overlay hidden">
       <div class="cute-modal-card diary-modal-card">
         <div class="cute-modal-banner">
@@ -4158,14 +4381,28 @@
           <button id="btnLevelListClose" class="modal-close-x" type="button" aria-label="Close">✕</button>
         </div>
         <div class="diary-modal-body">
-          <div class="diary-top-bar">
-            <button id="btnDiaryPrologue" class="diary-story-btn" type="button">📖 <span id="diaryPrologueLabel">Prologue</span></button>
-            <span id="diaryProgressPill" class="diary-progress-pill">0 / 200</span>
-            <button id="btnDiaryEpilogue" class="diary-story-btn is-gold" type="button">🍁 <span id="diaryEpilogueLabel">Epilogue</span></button>
+          <div class="diary-mode-tabs" role="tablist">
+            <button id="tabDiaryMain" class="diary-mode-btn is-active" type="button" role="tab" aria-selected="true">
+              <span aria-hidden="true">📖</span>
+              <span id="tabDiaryMainLabel">Main Story</span>
+            </button>
+            <button id="tabDiaryBonus" class="diary-mode-btn" type="button" role="tab" aria-selected="false">
+              <span aria-hidden="true">✨</span>
+              <span id="tabDiaryBonusLabel">Side Stories</span>
+              <span id="diaryBonusCountPill" class="diary-bonus-pill">0/4</span>
+            </button>
           </div>
-          <div id="diaryChapterTabs" class="diary-chapter-tabs"></div>
-          <div id="diaryChapterHero" class="diary-chapter-hero"></div>
-          <div id="diaryLevelGrid" class="diary-level-grid"></div>
+          <div id="diaryMainPane" class="diary-main-pane">
+            <div class="diary-top-bar">
+              <button id="btnDiaryPrologue" class="diary-story-btn" type="button">📖 <span id="diaryPrologueLabel">Prologue</span></button>
+              <span id="diaryProgressPill" class="diary-progress-pill">0 / 500</span>
+              <button id="btnDiaryEpilogue" class="diary-story-btn is-gold" type="button">🍁 <span id="diaryEpilogueLabel">Epilogue</span></button>
+            </div>
+            <div id="diaryChapterTabs" class="diary-chapter-tabs"></div>
+            <div id="diaryChapterHero" class="diary-chapter-hero"></div>
+            <div id="diaryLevelGrid" class="diary-level-grid"></div>
+          </div>
+          <div id="diaryBonusPane" class="diary-bonus-pane hidden"></div>
         </div>
       </div>
     </div>
