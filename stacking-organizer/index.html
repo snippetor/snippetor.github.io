@@ -1316,6 +1316,68 @@
       flex-shrink: 0;
     }
     .stamina-plus-dot.hidden { display: none; }
+    .stamina-pill.is-spending .stamina-heart {
+      animation: staminaHeartSpend 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes staminaHeartSpend {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.76) rotate(-10deg); }
+      72% { transform: scale(1.12) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .stamina-spend-fx {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px 5px 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fff7f2 0%, #ffd4c6 100%);
+      border: 2.3px solid #442c1a;
+      box-shadow:
+        0 3px 0 rgba(68, 44, 26, 0.3),
+        0 6px 14px rgba(180, 56, 42, 0.28),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+      color: #c93424;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      will-change: transform, opacity;
+      animation: staminaSpendFloat 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stamina-spend-fx svg {
+      width: 18px;
+      height: 17px;
+      display: block;
+      flex-shrink: 0;
+    }
+    @keyframes staminaSpendFloat {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -35%) scale(0.72);
+      }
+      16% {
+        opacity: 1;
+        transform: translate(-50%, -95%) scale(1.16);
+      }
+      32% {
+        opacity: 1;
+        transform: translate(-50%, -118%) scale(1);
+      }
+      76% {
+        opacity: 1;
+        transform: translate(-50%, -168%) scale(0.98);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -210%) scale(0.9);
+      }
+    }
 
     /* Victory Modal Stamina Bonus Pill */
     .win-stamina-bonus {
@@ -3454,7 +3516,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-CQjvRHBy.js"></script>
+  <script type="module" crossorigin src="./chunks/index-BMSVCcVG.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
