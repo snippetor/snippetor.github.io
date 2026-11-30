@@ -72,6 +72,8 @@
       max-height: calc(100dvh - 16px);
       position: relative;
       z-index: 1;
+      container-type: inline-size;
+      container-name: shell;
       border-radius: 24px;
       overflow: hidden;
       box-shadow:
@@ -1995,12 +1997,80 @@
       color: #937150;
       line-height: 1.3;
     }
-    @media (max-width: 375px) {
-      .home-top-right { gap: 7px; }
-      .home-share-icon { width: 40px; height: 40px; }
-      .home-rank-circle { width: 39px; height: 39px; }
-      .home-share-label { font-size: 11.5px; }
-      .stamina-pill { padding: 0 11px 0 7px; font-size: 13px; gap: 6px; }
+    .home-top-left { min-width: 0; }
+    .stamina-pill { min-width: 0; max-width: 100%; }
+
+    @container shell (max-width: 420px) {
+      .home-screen { padding-left: 12px; padding-right: 12px; }
+      .home-top-bar { gap: 6px; }
+      .home-top-left { gap: 6px; }
+      .home-top-right { gap: 6px; }
+      .home-top-bar .gear-btn { width: 38px; height: 38px; }
+      .home-share-icon { width: 38px; height: 38px; }
+      .home-rank-circle { width: 37px; height: 37px; }
+      .home-rank-circle svg { width: 20px; height: 20px; }
+      .home-top-bar .home-style-circle { width: 38px; height: 38px; }
+      .home-top-bar .home-style-circle svg { width: 21px; height: 21px; }
+      .home-share-label { font-size: 11px; letter-spacing: 0.1px; }
+      .stamina-pill { height: 36px; padding: 0 10px 0 6px; font-size: 12px; gap: 5px; }
+      .stamina-heart { width: 24px; height: 22px; }
+      .stamina-heart-num { font-size: 11.5px; }
+    }
+
+    @container shell (max-width: 360px) {
+      .home-screen { padding-left: 10px; padding-right: 10px; }
+      .home-top-bar { gap: 4px; }
+      .home-top-left { gap: 5px; }
+      .home-top-right { gap: 4px; }
+      .home-top-bar .gear-btn { width: 33px; height: 33px; }
+      .home-share-icon { width: 33px; height: 33px; }
+      .home-rank-circle { width: 32px; height: 32px; }
+      .home-rank-circle svg { width: 17px; height: 17px; }
+      .home-top-bar .home-style-circle { width: 33px; height: 33px; }
+      .home-top-bar .home-style-circle svg { width: 18px; height: 18px; }
+      .home-share-label { font-size: 10px; letter-spacing: 0; }
+      .stamina-pill { height: 32px; padding: 0 8px 0 5px; font-size: 11px; gap: 4px; border-width: 2px; }
+      .stamina-heart { width: 21px; height: 20px; }
+      .stamina-heart-num { font-size: 10.5px; }
+      .stamina-plus-dot { width: 16px; height: 16px; font-size: 11px; }
+    }
+
+    .combo-badge {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%) scale(0.75);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe788 0%, #f6be42 100%);
+      border: 2.2px solid #4a311d;
+      box-shadow: 0 2.5px 0 #4a311d, 0 5px 12px rgba(74, 49, 29, 0.25);
+      color: #462a13;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 36;
+    }
+    .combo-badge.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .combo-badge.pop {
+      animation: comboBadgePop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes comboBadgePop {
+      0% { transform: translateX(-50%) scale(0.84); }
+      55% { transform: translateX(-50%) scale(1.1); }
+      100% { transform: translateX(-50%) scale(1); }
     }
 
     /* Center Hero: Hand-Drawn Title Card + Vertically Stacked Primary Buttons */
@@ -4551,7 +4621,7 @@
       text-align: right;
     }
   </style>
-  <script type="module" crossorigin src="./chunks/index-JGvaB3dj.js"></script>
+  <script type="module" crossorigin src="./chunks/index-B9Syd7s4.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -4602,6 +4672,7 @@
 
       <div id="boxesRow" class="boxes-row"></div>
       <div id="trayContainer" class="tray-container"></div>
+      <div id="comboBadge" class="combo-badge" aria-live="polite"></div>
     </div>
 
     <!-- Home Screen -->
