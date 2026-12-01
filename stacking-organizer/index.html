@@ -7,6 +7,7 @@
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" data-optional="true"></script>
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/nunito-latin.woff2?v=f1" />
   <link rel="preload" as="image" href="./assets/backgrounds/home_wood.webp?v=ui4" />
+  <link rel="preload" as="image" media="(min-width: 760px) and (min-aspect-ratio: 11/10)" href="./assets/backgrounds/home_wood_desktop.webp?v=ui7" />
   <link rel="preload" as="image" href="./assets/ui/home_logo_blank.webp?v=ui6" />
   <style>
     @font-face {
@@ -5050,12 +5051,24 @@
       }
 
       /* Compact Desktop Home Screen (760px - 899px) */
+      .home-screen,
+      .loading-screen {
+        background:
+          radial-gradient(ellipse at 50% 48%, rgba(255, 246, 224, 0.14) 0%, rgba(56, 32, 14, 0.18) 100%),
+          #cf965c url('./assets/backgrounds/home_wood_desktop.webp?v=ui7') center / cover no-repeat;
+      }
       .home-screen {
         padding: clamp(12px, 2.2vh, 22px) clamp(20px, 3vw, 36px) clamp(10px, 2vh, 18px);
       }
       .home-top-bar {
         max-width: 1180px;
         margin: 0 auto;
+      }
+      .home-top-right .home-share-label {
+        background: rgba(255, 250, 238, 0.86);
+        padding: 1px 7px;
+        border-radius: 999px;
+        border: 1.2px solid rgba(74, 49, 29, 0.35);
       }
       .home-center-stack {
         flex-direction: row;
@@ -5089,8 +5102,8 @@
       .home-screen {
         justify-content: space-between;
         background:
-          radial-gradient(ellipse at 50% 44%, rgba(255, 240, 200, 0.26) 0%, rgba(56, 32, 14, 0.34) 100%),
-          #cf965c url('./assets/backgrounds/home_wood.webp?v=ui4') center / cover no-repeat;
+          radial-gradient(ellipse at 50% 48%, rgba(255, 246, 224, 0.12) 0%, rgba(52, 28, 12, 0.18) 100%),
+          #cf965c url('./assets/backgrounds/home_wood_desktop.webp?v=ui7') center / cover no-repeat;
       }
       .home-center-stack {
         position: relative;
