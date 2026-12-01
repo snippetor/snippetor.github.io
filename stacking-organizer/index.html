@@ -4631,14 +4631,26 @@
       letter-spacing: 0.9px;
     }
 
-    /* Full-viewport Desktop 16:9 Side-Dock Layout (Yandex Games 1.6.2 + CrazyGames 907x510/1280x720) */
+    /* Desktop-only workbench widgets stay completely hidden on mobile portrait */
+    .desk-only {
+      display: none !important;
+    }
+    .desk-top-group,
+    .desk-core-zone,
+    .desk-bottom-group {
+      display: contents;
+    }
+
+    /* =====================================================================
+       PHASE 1: Desktop Fullscreen Workbench (Side-Dock + Tabletop Controls)
+       ===================================================================== */
     @media (min-width: 760px) and (min-aspect-ratio: 11/10) {
       body::before,
       body::after {
         display: none;
       }
       .game-shell {
-        --desk-hud-w: clamp(314px, 31vw, 404px);
+        --desk-hud-w: clamp(326px, 30vw, 432px);
         width: min(100vw, calc(100dvh * 1.98));
         max-width: min(100vw, calc(100dvh * 1.98));
         height: 100dvh;
@@ -4647,39 +4659,108 @@
         box-shadow: none;
       }
       .playfield {
-        background: #b9804c url('./assets/backgrounds/home_wood.webp?v=ui4') center / cover no-repeat;
+        background:
+          radial-gradient(ellipse at 34% 48%, rgba(255, 238, 198, 0.22) 0%, rgba(72, 42, 18, 0.24) 100%),
+          #b9804c url('./assets/backgrounds/home_wood.webp?v=ui4') center / cover no-repeat;
       }
+      .pan-hint-badge {
+        display: none !important;
+      }
+
+      /* Floating Desktop Zoom Capsule at bottom-right of left playfield */
+      .desk-zoom-bar.desk-only {
+        display: inline-flex !important;
+        position: absolute;
+        right: calc(var(--desk-hud-w) + 16px);
+        bottom: 14px;
+        z-index: 36;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 6px;
+        border-radius: 999px;
+        background: rgba(255, 249, 235, 0.94);
+        border: 2.2px solid #442c1a;
+        box-shadow: 0 3px 0 rgba(68, 44, 26, 0.24), 0 8px 18px rgba(46, 28, 14, 0.22);
+        pointer-events: auto;
+      }
+      .desk-zoom-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1.8px solid #442c1a;
+        background: linear-gradient(180deg, #fffdf7 0%, #f3dfba 100%);
+        color: #442c1a;
+        font-size: 16px;
+        font-weight: 900;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.08s ease, background 0.12s ease;
+      }
+      .desk-zoom-btn:hover {
+        background: linear-gradient(180deg, #ffffff 0%, #fce8bd 100%);
+        transform: translateY(-1px);
+      }
+      .desk-zoom-btn:active {
+        transform: scale(0.92);
+      }
+      .desk-zoom-pct {
+        min-width: 44px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 900;
+        color: #4a311d;
+        font-variant-numeric: tabular-nums;
+      }
+      .desk-zoom-reset {
+        font-size: 13px;
+        margin-left: 2px;
+        background: linear-gradient(180deg, #dff6ef 0%, #bfe9dc 100%);
+      }
+
+      /* Right Cozy Handcrafted Planner Side-Dock */
       .floating-hud {
         top: 0;
         bottom: 0;
         right: 0;
         left: auto;
         width: var(--desk-hud-w);
-        padding: clamp(14px, 2.6vh, 24px) 16px;
-        justify-content: center;
-        gap: clamp(12px, 2.2vh, 20px);
+        padding: clamp(12px, 2.2vh, 20px) clamp(14px, 1.8vw, 20px);
+        justify-content: space-between;
+        gap: clamp(8px, 1.5vh, 14px);
         background:
-          radial-gradient(circle at 20% 12%, rgba(255, 250, 236, 0.85) 0%, transparent 55%),
+          radial-gradient(circle at 18% 8%, rgba(255, 251, 240, 0.9) 0%, transparent 52%),
           repeating-linear-gradient(
             0deg,
             transparent,
             transparent 26px,
-            rgba(166, 128, 86, 0.07) 26px,
-            rgba(166, 128, 86, 0.07) 27px
+            rgba(166, 128, 86, 0.075) 26px,
+            rgba(166, 128, 86, 0.075) 27px
           ),
-          linear-gradient(180deg, #fdf4df 0%, #f3e0bb 100%);
+          linear-gradient(180deg, #fdf5e2 0%, #f3dfb9 100%);
         border-left: 3px solid #4a311d;
         box-shadow:
-          -10px 0 28px rgba(46, 28, 14, 0.24),
-          inset 1px 0 0 rgba(255, 252, 240, 0.75);
+          -12px 0 32px rgba(46, 28, 14, 0.28),
+          inset 2px 0 0 rgba(255, 252, 242, 0.8);
         pointer-events: auto;
       }
+
+      .desk-top-group {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
       .floating-hud .top-nav-row {
-        margin-bottom: 2px;
-        gap: 8px;
+        margin-bottom: 0;
+        gap: 7px;
       }
       .floating-hud .nav-left {
         min-width: auto;
+        gap: 5px;
       }
       .floating-hud .nav-right-spacer {
         display: none;
@@ -4687,6 +4768,119 @@
       .floating-hud .kraft-ribbon {
         flex: 1;
         max-width: none;
+      }
+      .desk-icon-btn.desk-only {
+        display: inline-flex !important;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 2.2px solid #442c1a;
+        background: linear-gradient(180deg, #fff8e6 0%, #f4ddb2 100%);
+        box-shadow: 0 2.5px 0 #c9a778, 0 4px 5px rgba(68, 44, 26, 0.16);
+        color: #442c1a;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        flex-shrink: 0;
+        transition: transform 0.08s ease;
+      }
+      .desk-icon-btn:hover {
+        transform: translateY(-1px);
+        background: linear-gradient(180deg, #ffffff 0%, #fae6be 100%);
+      }
+      .desk-icon-btn:active {
+        transform: scale(0.92);
+      }
+      .desk-icon-btn.is-muted {
+        background: linear-gradient(180deg, #f3e5dc 0%, #e4cfc2 100%);
+        color: #9b5b4a;
+      }
+      .desk-icon-btn svg {
+        width: 16px;
+        height: 16px;
+        display: block;
+      }
+
+      /* Live Star Goal & Timer Strip */
+      .desk-star-strip.desk-only {
+        display: flex !important;
+        flex-direction: column;
+        gap: 5px;
+        width: 100%;
+        padding: 8px 11px;
+        border-radius: 14px;
+        background: rgba(255, 252, 244, 0.86);
+        border: 2px solid #d5bc96;
+        box-shadow: 0 2px 0 rgba(166, 128, 86, 0.2);
+      }
+      .desk-star-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .desk-star-icons {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-size: 16px;
+        line-height: 1;
+        letter-spacing: 1px;
+      }
+      .desk-star-icons .ds-on {
+        color: #f4b626;
+        text-shadow: 0 1px 0 #8a5607;
+      }
+      .desk-star-icons .ds-off {
+        color: #d6c5ad;
+      }
+      .desk-timer-wrap {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      .desk-timer-val {
+        font-size: 14px;
+        font-weight: 900;
+        color: #3d2514;
+      }
+      .desk-star-goal {
+        font-size: 11px;
+        font-weight: 800;
+        color: #8a6743;
+      }
+      .desk-star-track {
+        width: 100%;
+        height: 7px;
+        border-radius: 999px;
+        background: #eadbc2;
+        border: 1.5px solid #c7ab82;
+        overflow: hidden;
+      }
+      .desk-star-fill {
+        height: 100%;
+        width: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #ffcf4d 0%, #f59b23 100%);
+        transition: width 0.25s linear, background 0.3s ease;
+      }
+      .desk-star-fill.tier-2 {
+        background: linear-gradient(90deg, #74cfb9 0%, #44a891 100%);
+      }
+      .desk-star-fill.tier-1 {
+        background: linear-gradient(90deg, #f3a17e 0%, #df7554 100%);
+      }
+
+      /* Core Sorting Center Zone */
+      .desk-core-zone {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(10px, 1.8vh, 16px);
+        margin: auto 0;
       }
       .floating-hud .boxes-row {
         width: 100%;
@@ -4700,7 +4894,7 @@
         top: auto;
         left: auto;
         transform: none;
-        margin-top: 2px;
+        margin-top: 0;
       }
       .floating-hud .combo-badge.pop {
         animation: deskComboPop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
@@ -4710,49 +4904,409 @@
         55% { transform: scale(1.1); }
         100% { transform: scale(1); }
       }
-      .pan-hint-badge {
-        left: calc((100% - var(--desk-hud-w)) * 0.5);
+
+      /* Lower Companion Bear & Tidied Progress Card */
+      .desk-bottom-group {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }
+      .desk-companion-card.desk-only {
+        display: flex !important;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #fffdf8 0%, #f7ebd4 100%);
+        border: 2.2px solid #4a311d;
+        box-shadow: 0 3.5px 0 rgba(74, 49, 29, 0.2), inset 0 1px 0 #ffffff;
+      }
+      .desk-bear-btn {
+        width: 60px;
+        height: 60px;
+        border: none;
+        background: radial-gradient(circle at 50% 60%, #faebd0 0%, #f0d7ae 100%);
+        border-radius: 14px;
+        border: 1.8px solid #d5bc96;
+        padding: 3px;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .desk-bear-btn:hover {
+        transform: scale(1.06) rotate(-2deg);
+      }
+      .desk-bear-btn:active {
+        transform: scale(0.95);
+      }
+      .desk-bear-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .desk-comp-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .desk-comp-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .desk-ch-tag {
+        font-size: 11px;
+        font-weight: 900;
+        color: #5b3a1d;
+        background: #fce6b6;
+        border: 1.4px solid #c99d4a;
+        border-radius: 999px;
+        padding: 1px 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 170px;
+      }
+      .desk-prog-count {
+        font-size: 11.5px;
+        font-weight: 900;
+        color: #3d2514;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+      .desk-bear-quote {
+        font-size: 11px;
+        font-weight: 700;
+        color: #7c5c3e;
+        line-height: 1.32;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .desk-prog-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: #ebdcc4;
+        border: 1.5px solid #4a311d;
+        overflow: hidden;
+        margin-top: 2px;
+      }
+      .desk-prog-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #6fd1b9 0%, #4bb59d 65%, #f7be42 100%);
+        transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Footer Shortcut Hint Bar */
+      .desk-footer-hint.desk-only {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        padding: 5px 8px;
+        border-radius: 10px;
+        background: rgba(255, 250, 238, 0.65);
+        border: 1.5px dashed rgba(138, 103, 67, 0.42);
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #7b5a3c;
+      }
+      .desk-footer-hint span {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        white-space: nowrap;
+      }
+
+      /* Hide compact companion card on ultra-short iframes (< 540px height) so boxes & tray never squish */
+      @media (max-height: 550px) {
+        .desk-companion-card.desk-only {
+          display: none !important;
+        }
+        .desk-star-strip.desk-only {
+          padding: 6px 9px;
+        }
+      }
+
+      /* Center floating toasts/banners over the left playfield */
       .toast-pill {
         left: calc((100% - var(--desk-hud-w)) * 0.5);
         top: 22px;
       }
       .chapter-banner,
-      .tidy-cheer {
+      .tidy-cheer-banner {
         left: calc((100% - var(--desk-hud-w)) * 0.5);
       }
+
+      /* Compact Desktop Home Screen (760px - 899px) */
       .home-screen {
         padding: clamp(12px, 2.2vh, 22px) clamp(20px, 3vw, 36px) clamp(10px, 2vh, 18px);
       }
       .home-top-bar {
-        max-width: 1120px;
+        max-width: 1180px;
         margin: 0 auto;
       }
       .home-center-stack {
         flex-direction: row;
-        gap: clamp(24px, 5vw, 68px);
+        gap: clamp(24px, 5vw, 64px);
         max-width: 820px;
         width: 100%;
         margin: 0 auto;
         padding: 4px 12px;
       }
       .logo-card-wrap {
-        width: clamp(240px, 31vw, 348px);
+        width: clamp(240px, 31vw, 356px);
         flex-shrink: 0;
       }
       html[lang="ru"] .logo-main-txt {
         font-size: clamp(20px, 2.2vw, 26px);
       }
       .home-btn-stack {
-        width: clamp(230px, 27vw, 300px);
+        width: clamp(230px, 27vw, 304px);
       }
       .home-bear-img {
         width: clamp(72px, 14vh, 108px);
         height: clamp(72px, 14vh, 108px);
       }
     }
+
+    /* =====================================================================
+       PHASE 2: Fullscreen Desktop Home Journal Cover + Wide Desktop Modals
+       ===================================================================== */
+    @media (min-width: 900px) and (min-aspect-ratio: 11/10) {
+      /* Cozy Stitched Tabletop Journal Spread on Desktop Home */
+      .home-screen {
+        justify-content: space-between;
+        background:
+          radial-gradient(ellipse at 50% 44%, rgba(255, 240, 200, 0.26) 0%, rgba(56, 32, 14, 0.34) 100%),
+          #cf965c url('./assets/backgrounds/home_wood.webp?v=ui4') center / cover no-repeat;
+      }
+      .home-center-stack {
+        position: relative;
+        flex: 0 1 auto;
+        max-width: min(86vw, 860px);
+        padding: clamp(24px, 4.2vh, 42px) clamp(28px, 4vw, 52px);
+        border-radius: 30px;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 28px,
+            rgba(166, 128, 86, 0.06) 28px,
+            rgba(166, 128, 86, 0.06) 29px
+          ),
+          linear-gradient(180deg, rgba(255, 250, 238, 0.9) 0%, rgba(247, 234, 206, 0.88) 100%);
+        border: 3px solid #4a311d;
+        box-shadow:
+          0 10px 0 rgba(74, 49, 29, 0.24),
+          0 24px 56px rgba(42, 24, 10, 0.34),
+          inset 0 0 0 6px rgba(255, 253, 246, 0.65);
+        gap: clamp(32px, 5vw, 68px);
+      }
+      .home-center-stack::before,
+      .home-center-stack::after {
+        content: "";
+        position: absolute;
+        top: -13px;
+        width: 84px;
+        height: 24px;
+        border-radius: 3px;
+        border: 2px solid rgba(74, 49, 29, 0.55);
+        pointer-events: none;
+      }
+      .home-center-stack::before {
+        left: 38px;
+        background: rgba(246, 198, 154, 0.9);
+        transform: rotate(-4deg);
+      }
+      .home-center-stack::after {
+        right: 42px;
+        background: rgba(169, 219, 204, 0.9);
+        transform: rotate(3.5deg);
+      }
+      .home-bottom-mascot {
+        padding-bottom: 6px;
+        gap: 5px;
+      }
+      .home-bear-img {
+        width: clamp(86px, 14vh, 118px);
+        height: clamp(86px, 14vh, 118px);
+      }
+      .home-bear-chapter-pill {
+        font-size: 12px;
+        padding: 4px 14px;
+      }
+
+      /* 1. Memories / Diary Modal -> Open-Book 2-Column Spread */
+      .diary-modal-card {
+        width: min(92vw, 900px) !important;
+        max-width: 900px !important;
+        height: min(86vh, 660px);
+        max-height: min(86vh, 660px) !important;
+      }
+      .diary-main-pane {
+        display: grid !important;
+        grid-template-columns: 224px minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr);
+        column-gap: 14px;
+        row-gap: 10px;
+      }
+      .diary-top-bar {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+      .diary-chapter-tabs {
+        grid-column: 1;
+        grid-row: 2 / 4;
+        flex-direction: column !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        padding: 4px 6px 6px 2px !important;
+        gap: 6px !important;
+        border-right: 2px dashed #dec7a4;
+      }
+      .diary-ch-tab {
+        width: 100%;
+        justify-content: space-between;
+        padding: 9px 11px !important;
+        text-align: left;
+      }
+      .diary-chapter-hero {
+        grid-column: 2;
+        grid-row: 2;
+      }
+      .diary-level-grid {
+        grid-column: 2;
+        grid-row: 3;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        padding: 6px 6px 10px !important;
+      }
+      .diary-level-grid.is-chapter-locked {
+        display: flex !important;
+      }
+      .diary-bonus-pane {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        gap: 12px !important;
+      }
+
+      /* 2. Photo Album -> 5×2 Polaroid Gallery Wall + 2-Column Detail Postcard */
+      .album-modal-card {
+        width: min(92vw, 960px) !important;
+        max-width: 960px !important;
+        max-height: min(88vh, 680px) !important;
+      }
+      .album-grid {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-content: start;
+        gap: 14px !important;
+        padding: 14px 12px 18px !important;
+      }
+      .album-polaroid {
+        padding: 8px 8px 10px;
+      }
+      .album-polaroid:hover {
+        transform: translateY(-3px) rotate(-0.8deg);
+      }
+      .album-card-title {
+        font-size: 12.5px;
+      }
+      .album-detail-card {
+        width: min(88vw, 740px) !important;
+        max-width: 740px !important;
+      }
+      .album-detail-body {
+        display: grid !important;
+        grid-template-columns: 1.15fr 1fr;
+        align-items: center;
+        gap: 18px !important;
+        padding: 18px 22px 22px !important;
+        text-align: left !important;
+      }
+      .album-detail-polaroid {
+        grid-row: 1 / span 5;
+      }
+
+      /* 3. Cozy Style Studio -> Wide 4-Column Showcase */
+      .style-modal-card {
+        width: min(90vw, 800px) !important;
+        max-width: 800px !important;
+      }
+      .style-box-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+      }
+      .style-chip-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+
+      /* 4. Leaderboard -> Spacious Desktop Board */
+      .rank-modal-card {
+        width: min(88vw, 560px) !important;
+        max-width: 560px !important;
+      }
+
+      /* 5. Win Modal -> Celebratory Horizontal Keepsake Card */
+      .win-modal-card {
+        width: min(90vw, 620px) !important;
+        max-width: 620px !important;
+      }
+      .win-modal-card .cute-modal-body {
+        padding: 18px 26px 22px;
+      }
+      #modalWinInfo {
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        align-items: center;
+        column-gap: 18px;
+        row-gap: 8px;
+      }
+      #modalStars {
+        grid-column: 1 / -1;
+      }
+      #winShowcaseCard {
+        grid-column: 1;
+        grid-row: 2 / span 4;
+        margin: 0 !important;
+      }
+      .win-time-row,
+      #winStarHint,
+      #winStaminaBonus,
+      #winAlbumBanner {
+        grid-column: 2;
+      }
+      .win-modal-card #modalActions {
+        margin-top: 14px;
+      }
+    }
+
+    /* Extra spacious HUD scale on Full HD / 2K desktop monitors */
+    @media (min-width: 1400px) and (min-height: 780px) {
+      .game-shell {
+        --desk-hud-w: clamp(390px, 28vw, 456px);
+      }
+      .desk-bear-btn {
+        width: 68px;
+        height: 68px;
+      }
+    }
   </style>
-  <script type="module" crossorigin src="./chunks/index-BPcf3TmU.js"></script>
+  <script type="module" crossorigin src="./chunks/index-BAKu9PyR.js"></script>
 </head>
 <body>
   <div id="gameShell" class="game-shell">
@@ -4781,29 +5335,96 @@
     <!-- Full-Bleed 100% Height PixiJS Playfield -->
     <div id="playfield" class="playfield">
       <div id="panHintBadge" class="pan-hint-badge hidden" data-i18n="hudPanHint">✥ Drag any direction · Pinch to zoom</div>
+      <div id="deskZoomBar" class="desk-zoom-bar desk-only" aria-label="Zoom Controls">
+        <button id="btnDeskZoomOut" class="desk-zoom-btn" type="button" title="Zoom Out" aria-label="Zoom Out">−</button>
+        <span id="deskZoomPct" class="desk-zoom-pct">100%</span>
+        <button id="btnDeskZoomIn" class="desk-zoom-btn" type="button" title="Zoom In" aria-label="Zoom In">+</button>
+        <button id="btnDeskZoomReset" class="desk-zoom-btn desk-zoom-reset" type="button" title="Reset View" aria-label="Reset View">⟲</button>
+      </div>
     </div>
 
-    <!-- Compact Frameless Floating HUD -->
+    <!-- Compact Frameless Floating HUD (Mobile Top / Desktop Right Planner Workbench) -->
     <div id="floatingHud" class="floating-hud hidden">
-      <div class="top-nav-row">
-        <div class="nav-left">
-          <button id="btnSettings" title="Settings" class="gear-btn" aria-label="Settings" style="width:38px;height:38px;">
-            <img src="./assets/ui/btn_gear.webp?v=ui3" alt="" />
-          </button>
-          <button id="btnLevelInfo" title="Star Goals" class="info-circle-btn" type="button" aria-label="Star Goals">!</button>
+      <div class="desk-top-group">
+        <div class="top-nav-row">
+          <div class="nav-left">
+            <button id="btnSettings" title="Settings" class="gear-btn" aria-label="Settings" style="width:38px;height:38px;">
+              <img src="./assets/ui/btn_gear.webp?v=ui3" alt="" />
+            </button>
+            <button id="btnLevelInfo" title="Star Goals" class="info-circle-btn" type="button" aria-label="Star Goals">!</button>
+            <button id="btnDeskMute" title="Mute Audio" class="desk-icon-btn desk-only" type="button" aria-label="Mute Audio">
+              <svg id="deskMuteIconOn" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 9.5H8L13.5 5V19L8 14.5H4C3.45 14.5 3 14.05 3 13.5V10.5C3 9.95 3.45 9.5 4 9.5Z" fill="currentColor"/>
+                <path d="M16.5 8.8C17.8 9.8 18.5 10.9 18.5 12C18.5 13.1 17.8 14.2 16.5 15.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M19.2 6.5C21 8.1 21.8 9.9 21.8 12C21.8 14.1 21 15.9 19.2 17.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <svg id="deskMuteIconOff" class="hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 9.5H8L13.5 5V19L8 14.5H4C3.45 14.5 3 14.05 3 13.5V10.5C3 9.95 3.45 9.5 4 9.5Z" fill="currentColor"/>
+                <path d="M16.5 9.5L21.5 14.5M21.5 9.5L16.5 14.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button id="btnDeskHome" title="Home" class="desk-icon-btn desk-only" type="button" aria-label="Home">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 11.5L12 4.5L20 11.5V20H14.8V14.8H9.2V20H4V11.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="kraft-ribbon">
+            <img class="kraft-ribbon-img" src="./assets/ui/title_ribbon.webp?v=ui2" alt="" />
+            <span id="levelTitle" class="ribbon-title">My Desk · Lv.1</span>
+          </div>
+
+          <div class="nav-right-spacer" aria-hidden="true"></div>
         </div>
 
-        <div class="kraft-ribbon">
-          <img class="kraft-ribbon-img" src="./assets/ui/title_ribbon.webp?v=ui2" alt="" />
-          <span id="levelTitle" class="ribbon-title">My Desk · Lv.1</span>
+        <div id="deskStarBar" class="desk-star-strip desk-only" aria-live="off">
+          <div class="desk-star-row">
+            <div id="deskStarIcons" class="desk-star-icons" aria-label="Current Star Rating">
+              <span class="ds-on">★</span><span class="ds-on">★</span><span class="ds-on">★</span>
+            </div>
+            <div class="desk-timer-wrap">
+              <span id="deskTimerVal" class="desk-timer-val">00:00</span>
+              <span id="deskStarGoalTxt" class="desk-star-goal">3★ ≤ 01:00</span>
+            </div>
+          </div>
+          <div class="desk-star-track">
+            <div id="deskStarFill" class="desk-star-fill"></div>
+          </div>
         </div>
-
-        <div class="nav-right-spacer" aria-hidden="true"></div>
       </div>
 
-      <div id="boxesRow" class="boxes-row"></div>
-      <div id="trayContainer" class="tray-container"></div>
-      <div id="comboBadge" class="combo-badge" aria-live="polite"></div>
+      <div class="desk-core-zone">
+        <div id="boxesRow" class="boxes-row"></div>
+        <div id="trayContainer" class="tray-container"></div>
+        <div id="comboBadge" class="combo-badge" aria-live="polite"></div>
+      </div>
+
+      <div class="desk-bottom-group">
+        <div id="deskCompanionCard" class="desk-companion-card desk-only">
+          <button id="btnDeskBear" class="desk-bear-btn" type="button" aria-label="Mascot">
+            <img id="deskBearImg" src="./assets/ui/bear_ch1.webp?v=td11" alt="" />
+          </button>
+          <div class="desk-comp-info">
+            <div class="desk-comp-head">
+              <span id="deskChapterTag" class="desk-ch-tag">Ch.1</span>
+              <span id="deskProgressCount" class="desk-prog-count">0 / 0</span>
+            </div>
+            <div id="deskBearQuote" class="desk-bear-quote"></div>
+            <div class="desk-prog-track">
+              <div id="deskProgressFill" class="desk-prog-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="deskFooterHint" class="desk-footer-hint desk-only">
+          <span id="deskKeyWheel">🖱 Wheel Zoom</span>
+          <span>·</span>
+          <span id="deskKeyDrag">✥ Drag Pan</span>
+          <span>·</span>
+          <span id="deskKeyEsc">Esc Pause</span>
+        </div>
+      </div>
     </div>
 
     <!-- Home Screen -->
