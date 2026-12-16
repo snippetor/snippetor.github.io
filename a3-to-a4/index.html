@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A3 试卷转竖向 A4 工具</title>
+  <style>
+  :root {
+    --background: #f8fafc;
+    --card: #ffffff;
+    --secondary: #f1f5f9;
+    --border: #e2e8f0;
+    --foreground: #0f172a;
+    --muted-foreground: #64748b;
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --link: #2563eb;
+    --success: #16a34a;
+    --error: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --secondary: #334155;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --error: #f87171;
+    }
+  }
+</style>
+  <script src="./assets/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+    .canvas-stage {
+      background-image:
+        linear-gradient(45deg, rgba(128,128,128,0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(128,128,128,0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.06) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    .thumb-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .thumb-scroll::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.35); border-radius: 999px; }
+    input[type="range"] { cursor: pointer; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- Top Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-semibold text-sm shadow-sm">
+          A4
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-semibold leading-tight truncate">A3 试卷转竖向 A4 工具</h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">
+            自动摆正 · 智能找中缝 · 去扫描角标 · 无损导出竖向 A4（纯本地浏览器处理）
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="fileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/></svg>
+          <span id="uploadBtnLabel">选择 PDF</span>
+        </label>
+        <input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+
+        <button id="exportBtn" disabled class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shadow-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 transition-opacity">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
+          <span>导出竖向 A4 PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dropzone (shown when no file loaded) -->
+    <section id="emptyState" class="py-6">
+      <div id="dropZone" class="rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors p-8 sm:p-12 text-center cursor-pointer space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-[var(--secondary)] flex items-center justify-center text-[var(--primary)]">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v6h6M12 11v6m-3-3h6"/>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <p class="text-sm sm:text-base font-medium">拖拽 A3 试卷 PDF 到此处，或点击选择文件</p>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            支持扫描全能王横/竖扫描件、WPS 扫描件、以及高清矢量 A3 试卷 PDF · 文件完全在本地处理，不上传服务器
+          </p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2 pt-2 text-xs text-[var(--muted-foreground)]">
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">自动旋转摆正</span>
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">智能识别空白中缝</span>
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">自动去扫描全能王角标</span>
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">支持手动拖拽中缝与裁边</span>
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">无损保留原图/矢量清晰度</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Banner -->
+    <section id="loadingState" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center space-y-3">
+      <div class="inline-block w-7 h-7 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin"></div>
+      <div id="loadingText" class="text-sm font-medium">正在解析 PDF 并智能识别中缝...</div>
+      <div class="max-w-md mx-auto h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+        <div id="loadingBar" class="h-full bg-[var(--primary)] transition-all duration-150" style="width: 10%"></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace (shown after PDF loaded) -->
+    <main id="workspace" class="hidden space-y-4">
+      <!-- Status & Mode Switch Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5">
+        <div class="flex items-center gap-2 min-w-0 text-xs">
+          <span id="fileNameBadge" class="font-medium truncate max-w-[200px] sm:max-w-xs"></span>
+          <span class="text-[var(--muted-foreground)]">·</span>
+          <span id="pageCountBadge" class="text-[var(--muted-foreground)] whitespace-nowrap"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-lg bg-[var(--secondary)] p-0.5 text-xs">
+            <button id="tabEdit" class="px-3 py-1 rounded-md font-medium bg-[var(--card)] text-[var(--foreground)] shadow-sm transition-all">
+              A3 拆分编辑
+            </button>
+            <button id="tabPreview" class="px-3 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-all">
+              竖向 A4 预览
+            </button>
+          </div>
+          <button id="mobileSettingsBtn" class="lg:hidden px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium">
+            参数设置
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-Column Responsive Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left/Center: Editor or Preview -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-3 min-w-0">
+          <!-- Edit View -->
+          <div id="editView" class="space-y-3">
+            <!-- Thumbnail Strip -->
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5">
+              <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">选择原 A3 页面微调（点击切换，拖拽画布上的红线调中缝、蓝线调裁边）</span>
+                <div class="flex items-center gap-1.5">
+                  <button id="prevPageBtn" class="px-2 py-0.5 rounded border border-[var(--border)] text-xs hover:bg-[var(--secondary)] disabled:opacity-40">上一页</button>
+                  <span id="pageIndicator" class="text-xs font-mono tabular-nums px-1">1 / 1</span>
+                  <button id="nextPageBtn" class="px-2 py-0.5 rounded border border-[var(--border)] text-xs hover:bg-[var(--secondary)] disabled:opacity-40">下一页</button>
+                </div>
+              </div>
+              <div id="thumbStrip" class="thumb-scroll flex gap-2 overflow-x-auto pb-1"></div>
+            </div>
+
+            <!-- Interactive Split Canvas Card -->
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+              <!-- Per-page mini toolbar -->
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border)] text-xs">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[var(--muted-foreground)]">本页操作:</span>
+                  <button id="rotLeftBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="本页逆时针旋转 90°">↺ 逆转90°</button>
+                  <button id="rotRightBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="本页顺时针旋转 90°">↻ 顺转90°</button>
+                  <button id="autoDetectPageBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="重新智能识别本页内容区域与空白中缝">✨ 智能识别本页</button>
+                  <button id="resetCropPageBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="恢复为整页50%平分">↺ 居中平分</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="splitReadout" class="font-mono tabular-nums text-[var(--muted-foreground)]">中缝 50.0%</span>
+                  <button id="applyAllBtn" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] hover:opacity-90 font-medium" title="将本页的旋转角度、裁剪边距与中缝比例应用到所有页面">
+                    应用到全部页
+                  </button>
+                </div>
+              </div>
+
+              <!-- Canvas Stage -->
+              <div id="stageContainer" class="canvas-stage relative p-3 sm:p-5 flex items-center justify-center min-h-[340px] sm:min-h-[480px] select-none touch-none">
+                <canvas id="editorCanvas" class="max-w-full rounded shadow-md cursor-default"></canvas>
+              </div>
+
+              <!-- Bottom Legend -->
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> 可拖拽中缝拆分线</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-sky-500 inline-block"></span> 可拖拽四周裁剪边（灰色遮罩部分将被裁除）</span>
+                </div>
+                <span id="pageDimsReadout" class="font-mono tabular-nums"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Portrait A4 Preview View -->
+          <div id="previewView" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">
+                以下为最终导出的标准竖向 A4（210 × 297 mm）页面排版预览，所见即所得：
+              </div>
+              <span id="previewSummary" class="text-xs font-medium"></span>
+            </div>
+            <div id="a4PreviewGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Global Settings -->
+        <aside id="settingsPanel" class="hidden lg:block lg:col-span-4 xl:col-span-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+            <h2 class="text-sm font-semibold">转换参数设置</h2>
+            <button id="reanalyzeAllBtn" class="text-xs text-[var(--link)] hover:underline">全部重新智能识别</button>
+          </div>
+
+          <!-- Global Rotation -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-[var(--muted-foreground)] block">页面摆正方向（全部页）</label>
+            <select id="globalRotateSelect" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs">
+              <option value="auto">自动检测（推荐，自动摆正扫描件）</option>
+              <option value="0">不旋转 0°（原本就是横向 A3）</option>
+              <option value="270">逆时针 90°（扫描全能王竖页横拍常用）</option>
+              <option value="90">顺时针 90°</option>
+              <option value="180">旋转 180°（倒置修正）</option>
+            </select>
+          </div>
+
+          <!-- Page Order -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-[var(--muted-foreground)] block">拆分后 A4 页面顺序</label>
+            <select id="orderSelect" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs">
+              <option value="lr">先左后右（常规试卷，默认）</option>
+              <option value="rl">先右后左</option>
+              <option value="booklet">骑马钉折页还原（双面小册子）</option>
+            </select>
+          </div>
+
+          <!-- A4 Print Margin -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="marginRange" class="font-medium text-[var(--muted-foreground)]">A4 四周打印留白</label>
+              <span id="marginVal" class="font-mono tabular-nums font-medium">8 mm</span>
+            </div>
+            <input id="marginRange" type="range" min="0" max="20" step="1" value="8" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <!-- Gutter Overlap -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="overlapRange" class="font-medium text-[var(--muted-foreground)]">中缝重叠安全区</label>
+              <span id="overlapVal" class="font-mono tabular-nums font-medium">0 mm</span>
+            </div>
+            <input id="overlapRange" type="range" min="0" max="10" step="0.5" value="0" class="w-full accent-[var(--primary)]" />
+            <p class="text-[12px] text-[var(--muted-foreground)] leading-snug">如遇紧贴中缝的排版，可增加 1–3 mm 重叠避免切字</p>
+          </div>
+
+          <!-- Smart Switches -->
+          <div class="space-y-2.5 pt-2 border-t border-[var(--border)] text-xs">
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input id="autoTrimCheck" type="checkbox" checked class="mt-0.5 accent-[var(--primary)]" />
+              <span>
+                <span class="font-medium block">自动裁除角标与多余白边</span>
+                <span class="text-[var(--muted-foreground)]">自动去除“扫描全能王”底部角标条并居中内容</span>
+              </span>
+            </label>
+
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input id="smartGutterCheck" type="checkbox" checked class="mt-0.5 accent-[var(--primary)]" />
+              <span>
+                <span class="font-medium block">智能识别空白中缝</span>
+                <span class="text-[var(--muted-foreground)]">自动避开文字和浅灰水印，寻找最干净的中缝</span>
+              </span>
+            </label>
+
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input id="pageNumCheck" type="checkbox" class="mt-0.5 accent-[var(--primary)]" />
+              <span>
+                <span class="font-medium block">底部添加竖向 A4 页码</span>
+                <span class="text-[var(--muted-foreground)]">在每页底部居中显示 - 1 / 16 -</span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Export Quality Mode -->
+          <div class="space-y-2 pt-2 border-t border-[var(--border)] text-xs">
+            <span class="font-medium text-[var(--muted-foreground)] block">导出清晰度模式</span>
+            <label class="flex items-start gap-2 cursor-pointer p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+              <input type="radio" name="exportMode" value="lossless" checked class="mt-0.5 accent-[var(--primary)]" />
+              <span>
+                <span class="font-medium block">无损矢量 / 原图模式（推荐）</span>
+                <span class="text-[var(--muted-foreground)]">不重压缩，保留原图分辨率、矢量文字与灰色阴影图形，极速导出</span>
+              </span>
+            </label>
+            <label class="flex items-start gap-2 cursor-pointer p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+              <input type="radio" name="exportMode" value="enhance" class="mt-0.5 accent-[var(--primary)]" />
+              <span>
+                <span class="font-medium block">打印漂白增强模式（240 DPI）</span>
+                <span class="text-[var(--muted-foreground)]">柔和提亮发灰纸底，加深文字线条，适合老旧偏暗扫描件打印</span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Export Progress & Action -->
+          <div class="pt-2 border-t border-[var(--border)] space-y-2">
+            <div id="exportProgressWrap" class="hidden space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span id="exportProgressText" class="text-[var(--muted-foreground)]">正在生成 A4 PDF...</span>
+                <span id="exportProgressPct" class="font-mono tabular-nums">0%</span>
+              </div>
+              <div class="h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                <div id="exportProgressBar" class="h-full bg-[var(--primary)] transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <button id="exportBtnSide" class="w-full py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow-sm hover:opacity-95 transition-opacity">
+              导出竖向 A4 PDF
+            </button>
+            <div id="exportNotice" class="hidden text-xs text-center py-1.5 px-2 rounded-lg bg-[var(--secondary)]"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="./assets/vendor.js"></script>
+
+  <script>
+  (function () {
+    const A4_W = 595.2756;
+    const A4_H = 841.8898;
+    const MM_TO_PT = 72 / 25.4;
+
+    // App State
+    const state = {
+      fileName: "",
+      pdfBytes: null, // Uint8Array
+      pdfJsDoc: null,
+      pages: [], // Array of page state objects
+      currentPage: 0,
+      viewMode: "edit", // "edit" | "preview"
+      globalRotate: "auto",
+      order: "lr",
+      marginMm: 8,
+      overlapMm: 0,
+      autoTrim: true,
+      smartGutter: true,
+      pageNumbers: false,
+      exportMode: "lossless",
+      isExporting: false,
+      // Canvas drag state
+      dragTarget: null, // "gutter" | "left" | "right" | "top" | "bottom" | null
+      canvasTransform: { scale: 1, offX: 0, offY: 0, dispW: 0, dispH: 0 },
+    };
+
+    // DOM refs
+    const $ = (id) => document.getElementById(id);
+    const fileInput = $("fileInput");
+    const dropZone = $("dropZone");
+    const emptyState = $("emptyState");
+    const loadingState = $("loadingState");
+    const loadingText = $("loadingText");
+    const loadingBar = $("loadingBar");
+    const workspace = $("workspace");
+    const fileNameBadge = $("fileNameBadge");
+    const pageCountBadge = $("pageCountBadge");
+    const uploadBtnLabel = $("uploadBtnLabel");
+    const exportBtn = $("exportBtn");
+    const exportBtnSide = $("exportBtnSide");
+    const thumbStrip = $("thumbStrip");
+    const editorCanvas = $("editorCanvas");
+    const stageContainer = $("stageContainer");
+    const pageIndicator = $("pageIndicator");
+    const splitReadout = $("splitReadout");
+    const pageDimsReadout = $("pageDimsReadout");
+    const prevPageBtn = $("prevPageBtn");
+    const nextPageBtn = $("nextPageBtn");
+    const tabEdit = $("tabEdit");
+    const tabPreview = $("tabPreview");
+    const editView = $("editView");
+    const previewView = $("previewView");
+    const a4PreviewGrid = $("a4PreviewGrid");
+    const previewSummary = $("previewSummary");
+    const settingsPanel = $("settingsPanel");
+    const mobileSettingsBtn = $("mobileSettingsBtn");
+    const globalRotateSelect = $("globalRotateSelect");
+    const orderSelect = $("orderSelect");
+    const marginRange = $("marginRange");
+    const marginVal = $("marginVal");
+    const overlapRange = $("overlapRange");
+    const overlapVal = $("overlapVal");
+    const autoTrimCheck = $("autoTrimCheck");
+    const smartGutterCheck = $("smartGutterCheck");
+    const pageNumCheck = $("pageNumCheck");
+    const exportProgressWrap = $("exportProgressWrap");
+    const exportProgressText = $("exportProgressText");
+    const exportProgressPct = $("exportProgressPct");
+    const exportProgressBar = $("exportProgressBar");
+    const exportNotice = $("exportNotice");
+
+    function showNotice(msg, isError = false) {
+      exportNotice.textContent = msg;
+      exportNotice.classList.remove("hidden");
+      exportNotice.style.color = isError ? "var(--error, #ef4444)" : "var(--success, #16a34a)";
+    }
+
+    function hideNotice() {
+      exportNotice.classList.add("hidden");
+    }
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains("light") ||
+        (!document.documentElement.classList.contains("dark") &&
+          window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches);
+      return {
+        isLight,
+        primary: cs.getPropertyValue("--primary").trim() || "#2563eb",
+        fg: cs.getPropertyValue("--foreground").trim() || (isLight ? "#0f172a" : "#f8fafc"),
+        muted: cs.getPropertyValue("--muted-foreground").trim() || "#64748b",
+      };
+    }
+
+    // Analyze rendered grayscale image of an upright page:
+    // 1) Detect disconnected scanner footer/corner watermark island (e.g. CamScanner strip)
+    // 2) Trim outer whitespace
+    // 3) Find cleanest vertical white gutter near center
+    function analyzeUprightCanvas(canvas, doTrim, doSmartGutter) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const imgData = ctx.getImageData(0, 0, W, H).data;
+
+      // Dark ink mask (< 160 ignores faint gray watermarks ~195-235)
+      const INK_THRESH = 160;
+      const colInk = new Uint32Array(W);
+      const rowInk = new Uint32Array(H);
+
+      for (let y = 0; y < H; y++) {
+        let rSum = 0;
+        const rowOff = y * W * 4;
+        for (let x = 0; x < W; x++) {
+          const i = rowOff + x * 4;
+          const lum = 0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2];
+          if (lum < INK_THRESH) {
+            colInk[x]++;
+            rSum++;
+          }
+        }
+        rowInk[y] = rSum;
+      }
+
+      let x0 = 0, x1 = W, y0 = 0, y1 = H;
+
+      if (doTrim) {
+        // Step A: Detect disconnected small logo/watermark island near right edge (e.g. CamScanner after 270° rot)
+        // or bottom edge (if not rotated) or left edge (if rotated 90°).
+        // Look for a wide pure-white gap (>= 1.2% of W) inside the outer 15% of right or left edge
+        // where the outer island has sparse height (small banner/logo).
+        const minGap = Math.max(4, Math.round(W * 0.012));
+
+        // Check right edge island [82%..100%]
+        let rightGapStart = -1;
+        let run = 0;
+        for (let x = Math.floor(W * 0.80); x < W; x++) {
+          if (colInk[x] <= 2) {
+            run++;
+            if (run >= minGap && rightGapStart === -1) {
+              rightGapStart = x - run + 1;
+            }
+          } else {
+            run = 0;
+          }
+        }
+        if (rightGapStart > W * 0.80 && rightGapStart < W * 0.96) {
+          // Verify what's to the right of rightGapStart is small/sparse (< 30% of vertical span)
+          let rightMaxCol = 0;
+          for (let x = rightGapStart + minGap; x < W; x++) {
+            if (colInk[x] > rightMaxCol) rightMaxCol = colInk[x];
+          }
+          if (rightMaxCol < H * 0.22) {
+            x1 = rightGapStart;
+          }
+        }
+
+        // Check left edge island [0..18%] (in case rotated +90° CW)
+        let leftGapEnd = -1;
+        run = 0;
+        for (let x = Math.floor(W * 0.20); x >= 0; x--) {
+          if (colInk[x] <= 2) {
+            run++;
+            if (run >= minGap && leftGapEnd === -1) {
+              leftGapEnd = x + run;
+            }
+          } else {
+            run = 0;
+          }
+        }
+        if (leftGapEnd > W * 0.04 && leftGapEnd < W * 0.20) {
+          let leftMaxCol = 0;
+          for (let x = 0; x < leftGapEnd - minGap; x++) {
+            if (colInk[x] > leftMaxCol) leftMaxCol = colInk[x];
+          }
+          if (leftMaxCol < H * 0.22) {
+            x0 = leftGapEnd;
+          }
+        }
+
+        // Check bottom edge island [82%..100%] (in case 0° landscape scan with bottom watermark)
+        const minRowGap = Math.max(4, Math.round(H * 0.012));
+        let bottomGapStart = -1;
+        run = 0;
+        for (let y = Math.floor(H * 0.82); y < H; y++) {
+          if (rowInk[y] <= 2) {
+            run++;
+            if (run >= minRowGap && bottomGapStart === -1) {
+              bottomGapStart = y - run + 1;
+            }
+          } else {
+            run = 0;
+          }
+        }
+        if (bottomGapStart > H * 0.82 && bottomGapStart < H * 0.96) {
+          let botMaxRow = 0;
+          for (let y = bottomGapStart + minRowGap; y < H; y++) {
+            if (rowInk[y] > botMaxRow) botMaxRow = rowInk[y];
+          }
+          if (botMaxRow < W * 0.22) {
+            y1 = bottomGapStart;
+          }
+        }
+
+        // Step B: Recompute tight ink bounding box inside [x0..x1, y0..y1]
+        const subCol = new Uint32Array(x1 - x0);
+        const subRow = new Uint32Array(y1 - y0);
+        for (let y = y0; y < y1; y++) {
+          const rowOff = y * W * 4;
+          let rSum = 0;
+          for (let x = x0; x < x1; x++) {
+            const i = rowOff + x * 4;
+            const lum = 0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2];
+            if (lum < INK_THRESH) {
+              subCol[x - x0]++;
+              rSum++;
+            }
+          }
+          subRow[y - y0] = rSum;
+        }
+
+        const padX = Math.max(4, Math.round(W * 0.012));
+        const padY = Math.max(4, Math.round(H * 0.015));
+        let nx0 = 0, nx1 = x1 - x0 - 1, ny0 = 0, ny1 = y1 - y0 - 1;
+        while (nx0 < nx1 && subCol[nx0] < 3) nx0++;
+        while (nx1 > nx0 && subCol[nx1] < 3) nx1--;
+        while (ny0 < ny1 && subRow[ny0] < 3) ny0++;
+        while (ny1 > ny0 && subRow[ny1] < 3) ny1--;
+
+        const candX0 = Math.max(x0, x0 + nx0 - padX);
+        const candX1 = Math.min(x1, x0 + nx1 + 1 + padX);
+        const candY0 = Math.max(y0, y0 + ny0 - padY);
+        const candY1 = Math.min(y1, y0 + ny1 + 1 + padY);
+
+        if ((candX1 - candX0) > (x1 - x0) * 0.60 && (candY1 - candY0) > (y1 - y0) * 0.60) {
+          x0 = candX0;
+          x1 = candX1;
+          y0 = candY0;
+          y1 = candY1;
+        }
+      }
+
+      const cropL = x0 / W;
+      const cropR = x1 / W;
+      const cropT = y0 / H;
+      const cropB = y1 / H;
+
+      let splitRatio = 0.5;
+      if (doSmartGutter) {
+        const rw = x1 - x0;
+        const rh = y1 - y0;
+        const s0 = Math.floor(rw * 0.40);
+        const s1 = Math.ceil(rw * 0.60);
+        // Ignore bottom 7% where centered A3 page numbers sit
+        const bodyY1 = y0 + Math.floor(rh * 0.93);
+        const bodyCol = new Float64Array(s1 - s0);
+        for (let y = y0; y < bodyY1; y++) {
+          const rowOff = y * W * 4;
+          for (let dx = 0; dx < s1 - s0; dx++) {
+            const x = x0 + s0 + dx;
+            const i = rowOff + x * 4;
+            const lum = 0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2];
+            if (lum < INK_THRESH) bodyCol[dx] += 1;
+          }
+        }
+
+        // Smooth with ~1.2% width window to center inside widest white valley
+        const halfWin = Math.max(2, Math.round(rw * 0.006));
+        let bestIdx = Math.floor((s1 - s0) / 2);
+        let bestScore = Infinity;
+        for (let i = 0; i < bodyCol.length; i++) {
+          let sum = 0, cnt = 0;
+          const a = Math.max(0, i - halfWin);
+          const b = Math.min(bodyCol.length - 1, i + halfWin);
+          for (let j = a; j <= b; j++) {
+            sum += bodyCol[j];
+            cnt++;
+          }
+          const avg = sum / cnt;
+          const relCenter = Math.abs((s0 + i) / rw - 0.5);
+          const score = avg + relCenter * 3.0;
+          if (score < bestScore) {
+            bestScore = score;
+            bestIdx = i;
+          }
+        }
+        splitRatio = (s0 + bestIdx) / rw;
+      }
+
+      return {
+        crop: { l: cropL, t: cropT, r: cropR, b: cropB },
+        splitRatio: Math.max(0.25, Math.min(0.75, splitRatio)),
+      };
+    }
+
+    // Render a single pdf.js page into an offscreen canvas with userRotCW applied
+    async function renderPageCanvas(pdfPage, userRotCW, targetMaxDim) {
+      const baseVp = pdfPage.getViewport({ scale: 1, rotation: (pdfPage.rotate + userRotCW) % 360 });
+      const scale = targetMaxDim / Math.max(baseVp.width, baseVp.height);
+      const vp = pdfPage.getViewport({ scale, rotation: (pdfPage.rotate + userRotCW) % 360 });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(vp.width));
+      canvas.height = Math.max(1, Math.round(vp.height));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await pdfPage.render({ canvasContext: ctx, viewport: vp }).promise;
+      return { canvas, widthPt: baseVp.width, heightPt: baseVp.height };
+    }
+
+    function autoDetectRotation(pdfPage) {
+      const vp0 = pdfPage.getViewport({ scale: 1 });
+      if (vp0.width >= vp0.height) return 0;
+      // Portrait-stored sideways A3 (CamScanner / WPS): rotate 270° CW (90° CCW)
+      return 270;
+    }
+
+    async function analyzePage(pState, keepManualRotation = false) {
+      const pdfPage = await state.pdfJsDoc.getPage(pState.index + 1);
+      if (!keepManualRotation) {
+        pState.userRotCW = state.globalRotate === "auto"
+          ? autoDetectRotation(pdfPage)
+          : parseInt(state.globalRotate, 10);
+      }
+
+      const { canvas, widthPt, heightPt } = await renderPageCanvas(pdfPage, pState.userRotCW, 1100);
+      pState.previewCanvas = canvas;
+      pState.rotWidthPt = widthPt;
+      pState.rotHeightPt = heightPt;
+
+      // Thumbnail
+      const thumb = document.createElement("canvas");
+      const tw = 112;
+      const th = Math.max(40, Math.round((canvas.height / canvas.width) * tw));
+      thumb.width = tw;
+      thumb.height = th;
+      thumb.getContext("2d").drawImage(canvas, 0, 0, tw, th);
+      pState.thumbCanvas = thumb;
+
+      const analysis = analyzeUprightCanvas(canvas, state.autoTrim, state.smartGutter);
+      pState.crop = analysis.crop;
+      pState.splitRatio = analysis.splitRatio;
+    }
+
+    async function loadPdfFile(file) {
+      hideNotice();
+      emptyState.classList.add("hidden");
+      workspace.classList.add("hidden");
+      loadingState.classList.remove("hidden");
+      loadingText.textContent = `正在读取 ${file.name}...`;
+      loadingBar.style.width = "8%";
+
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const bytes = new Uint8Array(arrayBuf);
+        state.fileName = file.name;
+        state.pdfBytes = bytes;
+
+        // Open with pdf.js (clone buffer so pdf.js doesn't detach state.pdfBytes)
+        const loadingTask = window.pdfjsLib.getDocument({
+          data: bytes.slice(0),
+          isEvalSupported: false,
+          useSystemFonts: true,
+        });
+        state.pdfJsDoc = await loadingTask.promise;
+
+        const numPages = state.pdfJsDoc.numPages;
+        state.pages = [];
+        state.currentPage = 0;
+
+        for (let i = 0; i < numPages; i++) {
+          loadingText.textContent = `正在智能分析第 ${i + 1} / ${numPages} 页（摆正 · 去角标 · 找中缝）...`;
+          loadingBar.style.width = `${Math.round(12 + ((i + 1) / numPages) * 84)}%`;
+          const pState = {
+            index: i,
+            userRotCW: 0,
+            rotWidthPt: 842,
+            rotHeightPt: 595,
+            crop: { l: 0, t: 0, r: 1, b: 1 },
+            splitRatio: 0.5,
+            previewCanvas: null,
+            thumbCanvas: null,
+          };
+          await analyzePage(pState, false);
+          state.pages.push(pState);
+        }
+
+        fileNameBadge.textContent = file.name;
+        pageCountBadge.textContent = `${numPages} 页 A3 → ${numPages * 2} 页竖向 A4`;
+        uploadBtnLabel.textContent = "更换 PDF";
+        exportBtn.disabled = false;
+
+        loadingState.classList.add("hidden");
+        workspace.classList.remove("hidden");
+
+        renderThumbStrip();
+        renderEditorCanvas();
+        if (state.viewMode === "preview") {
+          renderA4PreviewGrid();
+        }
+      } catch (err) {
+        console.error(err);
+        loadingState.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        alert("无法解析此 PDF 文件：" + (err && err.message ? err.message : err));
+      }
+    }
+
+    function renderThumbStrip() {
+      thumbStrip.innerHTML = "";
+      state.pages.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        const active = idx === state.currentPage;
+        btn.className = `shrink-0 rounded-lg border p-1.5 text-left transition-all ${
+          active
+            ? "border-[var(--primary)] bg-[var(--secondary)] ring-1 ring-[var(--primary)]"
+            : "border-[var(--border)] bg-[var(--background)] hover:border-[var(--muted-foreground)]"
+        }`;
+        btn.onclick = () => {
+          state.currentPage = idx;
+          renderThumbStrip();
+          renderEditorCanvas();
+        };
+
+        const wrap = document.createElement("div");
+        wrap.className = "relative w-[104px] h-[72px] bg-white rounded overflow-hidden flex items-center justify-center";
+
+        const img = document.createElement("canvas");
+        img.width = p.thumbCanvas.width;
+        img.height = p.thumbCanvas.height;
+        img.className = "max-w-full max-h-full object-contain";
+        const ictx = img.getContext("2d");
+        ictx.drawImage(p.thumbCanvas, 0, 0);
+        // Draw mini split line on thumb
+        const gx = (p.crop.l + (p.crop.r - p.crop.l) * p.splitRatio) * img.width;
+        ictx.strokeStyle = "#f43f5e";
+        ictx.lineWidth = 1.5;
+        ictx.beginPath();
+        ictx.moveTo(gx, p.crop.t * img.height);
+        ictx.lineTo(gx, p.crop.b * img.height);
+        ictx.stroke();
+        wrap.appendChild(img);
+
+        const meta = document.createElement("div");
+        meta.className = "mt-1 flex items-center justify-between text-[12px] font-mono tabular-nums";
+        meta.innerHTML = `<span>P${idx + 1}</span><span class="text-[var(--muted-foreground)]">${(p.splitRatio * 100).toFixed(0)}%</span>`;
+
+        btn.appendChild(wrap);
+        btn.appendChild(meta);
+        thumbStrip.appendChild(btn);
+      });
+
+      pageIndicator.textContent = `${state.currentPage + 1} / ${state.pages.length}`;
+      prevPageBtn.disabled = state.currentPage <= 0;
+      nextPageBtn.disabled = state.currentPage >= state.pages.length - 1;
+    }
+
+    function getOrderedHalvesMeta() {
+      const halves = [];
+      state.pages.forEach((p, idx) => {
+        halves.push({ pageIndex: idx, side: "L" });
+        halves.push({ pageIndex: idx, side: "R" });
+      });
+
+      if (state.order === "lr") return halves;
+      if (state.order === "rl") {
+        const out = [];
+        for (let i = 0; i < halves.length; i += 2) {
+          out.push(halves[i + 1], halves[i]);
+        }
+        return out;
+      }
+      if (state.order === "booklet") {
+        const n = state.pages.length;
+        const front = [], back = [];
+        for (let i = 0; i < n; i++) {
+          const left = halves[2 * i];
+          const right = halves[2 * i + 1];
+          if (i % 2 === 0) {
+            front.push(right);
+            back.push(left);
+          } else {
+            front.push(left);
+            back.push(right);
+          }
+        }
+        return front.concat(back.reverse());
+      }
+      return halves;
+    }
+
+    function getOutputA4IndexFor(pageIndex, side) {
+      const ordered = getOrderedHalvesMeta();
+      const pos = ordered.findIndex((h) => h.pageIndex === pageIndex && h.side === side);
+      return pos + 1;
+    }
+
+    function renderEditorCanvas() {
+      const p = state.pages[state.currentPage];
+      if (!p || !p.previewCanvas) return;
+
+      const stageW = Math.max(280, stageContainer.clientWidth - 40);
+      const maxH = 540;
+      const srcW = p.previewCanvas.width;
+      const srcH = p.previewCanvas.height;
+      const scale = Math.min(stageW / srcW, maxH / srcH, 1.15);
+      const dispW = Math.round(srcW * scale);
+      const dispH = Math.round(srcH * scale);
+      const pad = 16;
+
+      const dpr = window.devicePixelRatio || 1;
+      editorCanvas.width = Math.round((dispW + pad * 2) * dpr);
+      editorCanvas.height = Math.round((dispH + pad * 2) * dpr);
+      editorCanvas.style.width = `${dispW + pad * 2}px`;
+      editorCanvas.style.height = `${dispH + pad * 2}px`;
+
+      state.canvasTransform = { scale, offX: pad, offY: pad, dispW, dispH };
+
+      const ctx = editorCanvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, dispW + pad * 2, dispH + pad * 2);
+
+      // Draw paper shadow & base page
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.18)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(pad, pad, dispW, dispH);
+      ctx.restore();
+      ctx.drawImage(p.previewCanvas, pad, pad, dispW, dispH);
+
+      const x0 = pad + p.crop.l * dispW;
+      const x1 = pad + p.crop.r * dispW;
+      const y0 = pad + p.crop.t * dispH;
+      const y1 = pad + p.crop.b * dispH;
+      const gx = x0 + (x1 - x0) * p.splitRatio;
+
+      // Dim cropped-out outer margins
+      ctx.fillStyle = "rgba(15, 23, 42, 0.36)";
+      ctx.fillRect(pad, pad, dispW, y0 - pad); // top
+      ctx.fillRect(pad, y1, dispW, pad + dispH - y1); // bottom
+      ctx.fillRect(pad, y0, x0 - pad, y1 - y0); // left
+      ctx.fillRect(x1, y0, pad + dispW - x1, y1 - y0); // right
+
+      // Overlap band (if overlapMm > 0)
+      const overlapFrac = (state.overlapMm * MM_TO_PT) / p.rotWidthPt;
+      if (overlapFrac > 0) {
+        const ovPx = overlapFrac * dispW;
+        ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+        ctx.fillRect(Math.max(x0, gx - ovPx), y0, Math.min(x1, gx + ovPx) - Math.max(x0, gx - ovPx), y1 - y0);
+      }
+
+      // Crop rectangle border (sky blue dashed)
+      ctx.save();
+      ctx.strokeStyle = "#0ea5e9";
+      ctx.lineWidth = 1.75;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.restore();
+
+      // Crop edge grab pills
+      const drawEdgeHandle = (cx, cy, vertical) => {
+        ctx.save();
+        ctx.fillStyle = "#0ea5e9";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        const w = vertical ? 6 : 24;
+        const h = vertical ? 24 : 6;
+        ctx.beginPath();
+        ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawEdgeHandle(x0, (y0 + y1) / 2, true);
+      drawEdgeHandle(x1, (y0 + y1) / 2, true);
+      drawEdgeHandle((x0 + x1) / 2, y0, false);
+      drawEdgeHandle((x0 + x1) / 2, y1, false);
+
+      // Center Gutter Line (rose red)
+      ctx.save();
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 2.25;
+      ctx.setLineDash([7, 4]);
+      ctx.beginPath();
+      ctx.moveTo(gx, y0);
+      ctx.lineTo(gx, y1);
+      ctx.stroke();
+      ctx.restore();
+
+      // Gutter Drag Handle Pill
+      ctx.save();
+      const handleY = y0 + (y1 - y0) * 0.5;
+      ctx.fillStyle = "#f43f5e";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(gx - 13, handleY - 16, 26, 32, 8);
+      ctx.fill();
+      ctx.stroke();
+      // Left/right arrows inside pill
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("↔", gx, handleY);
+      ctx.restore();
+
+      // Page half badges
+      const leftA4Num = getOutputA4IndexFor(p.index, "L");
+      const rightA4Num = getOutputA4IndexFor(p.index, "R");
+      const drawBadge = (cx, cy, text) => {
+        ctx.save();
+        ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        const tw = ctx.measureText(text).width + 16;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        ctx.beginPath();
+        ctx.roundRect(cx - tw / 2, cy, tw, 24, 6);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, cx, cy + 12);
+        ctx.restore();
+      };
+      drawBadge((x0 + gx) / 2, y0 + 10, `左半页 → A4 第 ${leftA4Num} 页`);
+      drawBadge((gx + x1) / 2, y0 + 10, `右半页 → A4 第 ${rightA4Num} 页`);
+
+      // Update text readouts
+      splitReadout.textContent = `中缝 ${(p.splitRatio * 100).toFixed(1)}% · 旋转 ${p.userRotCW}°`;
+      const contentWmm = ((p.crop.r - p.crop.l) * p.rotWidthPt / MM_TO_PT).toFixed(0);
+      const contentHmm = ((p.crop.b - p.crop.t) * p.rotHeightPt / MM_TO_PT).toFixed(0);
+      pageDimsReadout.textContent = `内容区 ≈ ${contentWmm} × ${contentHmm} mm`;
+    }
+
+    // Canvas Pointer Dragging for Gutter & Crop Edges
+    function getCanvasCoords(e) {
+      const rect = editorCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      };
+    }
+
+    function hitTestHandle(mx, my) {
+      const p = state.pages[state.currentPage];
+      if (!p) return null;
+      const { offX, offY, dispW, dispH } = state.canvasTransform;
+      const x0 = offX + p.crop.l * dispW;
+      const x1 = offX + p.crop.r * dispW;
+      const y0 = offY + p.crop.t * dispH;
+      const y1 = offY + p.crop.b * dispH;
+      const gx = x0 + (x1 - x0) * p.splitRatio;
+
+      const tol = 14;
+      if (Math.abs(mx - gx) <= tol && my >= y0 - 8 && my <= y1 + 8) return "gutter";
+      if (Math.abs(mx - x0) <= tol && my >= y0 && my <= y1) return "left";
+      if (Math.abs(mx - x1) <= tol && my >= y0 && my <= y1) return "right";
+      if (Math.abs(my - y0) <= tol && mx >= x0 && mx <= x1) return "top";
+      if (Math.abs(my - y1) <= tol && mx >= x0 && mx <= x1) return "bottom";
+      return null;
+    }
+
+    editorCanvas.addEventListener("pointerdown", (e) => {
+      const { x, y } = getCanvasCoords(e);
+      const hit = hitTestHandle(x, y);
+      if (hit) {
+        state.dragTarget = hit;
+        editorCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    editorCanvas.addEventListener("pointermove", (e) => {
+      const p = state.pages[state.currentPage];
+      if (!p) return;
+      const { x, y } = getCanvasCoords(e);
+      const { offX, offY, dispW, dispH } = state.canvasTransform;
+
+      if (!state.dragTarget) {
+        const hit = hitTestHandle(x, y);
+        editorCanvas.style.cursor =
+          hit === "gutter" || hit === "left" || hit === "right" ? "ew-resize" :
+          hit === "top" || hit === "bottom" ? "ns-resize" : "default";
+        return;
+      }
+
+      const fx = Math.max(0, Math.min(1, (x - offX) / dispW));
+      const fy = Math.max(0, Math.min(1, (y - offY) / dispH));
+
+      if (state.dragTarget === "gutter") {
+        const ratio = (fx - p.crop.l) / Math.max(0.05, p.crop.r - p.crop.l);
+        p.splitRatio = Math.max(0.2, Math.min(0.8, ratio));
+      } else if (state.dragTarget === "left") {
+        p.crop.l = Math.min(fx, p.crop.r - 0.25);
+      } else if (state.dragTarget === "right") {
+        p.crop.r = Math.max(fx, p.crop.l + 0.25);
+      } else if (state.dragTarget === "top") {
+        p.crop.t = Math.min(fy, p.crop.b - 0.25);
+      } else if (state.dragTarget === "bottom") {
+        p.crop.b = Math.max(fy, p.crop.t + 0.25);
+      }
+      renderEditorCanvas();
+    });
+
+    editorCanvas.addEventListener("pointerup", () => {
+      if (state.dragTarget) {
+        state.dragTarget = null;
+        renderThumbStrip();
+      }
+    });
+
+    // Live Portrait A4 Preview Renderer
+    function renderA4PreviewGrid() {
+      a4PreviewGrid.innerHTML = "";
+      const ordered = getOrderedHalvesMeta();
+      previewSummary.textContent = `共 ${ordered.length} 页竖向 A4（留白 ${state.marginMm} mm）`;
+
+      const total = ordered.length;
+      ordered.forEach((item, outIdx) => {
+        const p = state.pages[item.pageIndex];
+        const card = document.createElement("div");
+        card.className = "rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-2";
+
+        const canvas = document.createElement("canvas");
+        const cw = 320;
+        const ch = Math.round(cw * (A4_H / A4_W));
+        canvas.width = cw;
+        canvas.height = ch;
+        canvas.className = "w-full h-auto rounded border border-[var(--border)] bg-white shadow-sm";
+
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Compute source slice on p.previewCanvas
+        const src = p.previewCanvas;
+        const sw = src.width, sh = src.height;
+        const cx0 = p.crop.l * sw;
+        const cx1 = p.crop.r * sw;
+        const cy0 = p.crop.t * sh;
+        const cy1 = p.crop.b * sh;
+        const gx = cx0 + (cx1 - cx0) * p.splitRatio;
+        const ovPx = ((state.overlapMm * MM_TO_PT) / p.rotWidthPt) * sw;
+
+        const sx = item.side === "L" ? cx0 : Math.max(cx0, gx - ovPx);
+        const sxEnd = item.side === "L" ? Math.min(cx1, gx + ovPx) : cx1;
+        const sliceW = Math.max(1, sxEnd - sx);
+        const sliceH = Math.max(1, cy1 - cy0);
+
+        const mPx = (state.marginMm * MM_TO_PT / A4_W) * cw;
+        const botExtra = state.pageNumbers ? 12 : 0;
+        const boxW = cw - mPx * 2;
+        const boxH = ch - mPx * 2 - botExtra;
+        const sc = Math.min(boxW / sliceW, boxH / sliceH);
+        const dw = sliceW * sc;
+        const dh = sliceH * sc;
+        const dx = mPx + (boxW - dw) / 2;
+        const dy = mPx + (boxH - dh) / 2;
+
+        ctx.drawImage(src, sx, cy0, sliceW, sliceH, dx, dy, dw, dh);
+
+        if (state.pageNumbers) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`- ${outIdx + 1} / ${total} -`, cw / 2, ch - Math.max(6, mPx * 0.6));
+        }
+
+        const cap = document.createElement("div");
+        cap.className = "flex items-center justify-between text-xs text-[var(--muted-foreground)]";
+        cap.innerHTML = `<span class="font-medium text-[var(--foreground)]">A4 第 ${outIdx + 1} 页</span><span>源自 P${item.pageIndex + 1} ${item.side === "L" ? "左半页" : "右半页"}</span>`;
+
+        card.appendChild(canvas);
+        card.appendChild(cap);
+        a4PreviewGrid.appendChild(card);
+      });
+    }
+
+    // Map upright rotated top-down normalized rect [l,t,r,b] back to raw PDF MediaBox bottom-up coords
+    function mapRotatedNormToPdfBox(normRect, mb, totalRotCW) {
+      // First: rotated space (top-down) has width rotW, height rotH
+      const rot = ((totalRotCW % 360) + 360) % 360;
+      const W = mb.width;
+      const H = mb.height;
+      const rotW = (rot === 90 || rot === 270) ? H : W;
+      const rotH = (rot === 90 || rot === 270) ? W : H;
+
+      const rx0 = normRect.l * rotW;
+      const rx1 = normRect.r * rotW;
+      const ry0 = normRect.t * rotH;
+      const ry1 = normRect.b * rotH;
+
+      // Convert rotated top-down (rx, ry) -> unrotated top-down (ux, uy)
+      let ux0, uy0, ux1, uy1;
+      if (rot === 0) {
+        ux0 = rx0; uy0 = ry0; ux1 = rx1; uy1 = ry1;
+      } else if (rot === 90) {
+        // Forward 90 CW: (ux, uy) -> (H - uy, ux) => inv: ux = ry, uy = H - rx
+        ux0 = ry0; ux1 = ry1;
+        uy0 = H - rx1; uy1 = H - rx0;
+      } else if (rot === 180) {
+        ux0 = W - rx1; ux1 = W - rx0;
+        uy0 = H - ry1; uy1 = H - ry0;
+      } else {
+        // rot === 270 (90 CCW): forward (ux, uy) -> (uy, W - ux) => inv: ux = W - ry, uy = rx
+        ux0 = W - ry1; ux1 = W - ry0;
+        uy0 = rx0; uy1 = rx1;
+      }
+
+      // Convert unrotated top-down (ux, uy) -> PDF bottom-up MediaBox coordinates
+      const left = mb.x + Math.max(0, Math.min(W, ux0));
+      const right = mb.x + Math.max(0, Math.min(W, ux1));
+      const bottom = mb.y + Math.max(0, Math.min(H, H - uy1));
+      const top = mb.y + Math.max(0, Math.min(H, H - uy0));
+      return { left, bottom, right, top };
+    }
+
+    // Gentle print whitening filter on canvas (preserves gray shaded math diagrams)
+    function applyPrintWhiten(canvas) {
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = img.data;
+      const blackPt = 40;
+      const whitePt = 222;
+      const invSpan = 255 / (whitePt - blackPt);
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        let v = (lum - blackPt) * invSpan;
+        if (v < 0) v = 0;
+        else if (v > 255) v = 255;
+        // Slight gamma 1.12 to deepen ink strokes
+        v = Math.round(Math.pow(v / 255, 1.12) * 255);
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // Export Portrait A4 PDF!
+    async function exportA4Pdf() {
+      if (!state.pdfBytes || state.isExporting) return;
+      state.isExporting = true;
+      hideNotice();
+      exportBtn.disabled = true;
+      exportBtnSide.disabled = true;
+      exportProgressWrap.classList.remove("hidden");
+
+      try {
+        const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib;
+        const ordered = getOrderedHalvesMeta();
+        const total = ordered.length;
+        const marginPt = state.marginMm * MM_TO_PT;
+        const bottomExtra = state.pageNumbers ? 12 : 0;
+        const targetW = A4_W - marginPt * 2;
+        const targetH = A4_H - marginPt * 2 - bottomExtra;
+
+        const outDoc = await PDFDocument.create();
+        const helv = state.pageNumbers ? await outDoc.embedFont(StandardFonts.Helvetica) : null;
+
+        if (state.exportMode === "lossless") {
+          const srcDoc = await PDFDocument.load(state.pdfBytes, { ignoreEncryption: true });
+          for (let i = 0; i < total; i++) {
+            const pct = Math.round(((i + 1) / total) * 92);
+            exportProgressText.textContent = `无损排版第 ${i + 1} / ${total} 页 A4...`;
+            exportProgressPct.textContent = `${pct}%`;
+            exportProgressBar.style.width = `${pct}%`;
+            await new Promise((r) => setTimeout(r, 0));
+
+            const { pageIndex, side } = ordered[i];
+            const pState = state.pages[pageIndex];
+            const srcPage = srcDoc.getPage(pageIndex);
+            const mb = srcPage.getMediaBox();
+            const intrinsicRot = ((srcPage.getRotation().angle || 0) % 360 + 360) % 360;
+            const totalRotCW = (intrinsicRot + pState.userRotCW) % 360;
+
+            const ovFrac = (state.overlapMm * MM_TO_PT) / pState.rotWidthPt;
+            const gx = pState.crop.l + (pState.crop.r - pState.crop.l) * pState.splitRatio;
+            const sliceNorm = {
+              l: side === "L" ? pState.crop.l : Math.max(pState.crop.l, gx - ovFrac),
+              r: side === "L" ? Math.min(pState.crop.r, gx + ovFrac) : pState.crop.r,
+              t: pState.crop.t,
+              b: pState.crop.b,
+            };
+
+            const bbox = mapRotatedNormToPdfBox(sliceNorm, mb, totalRotCW);
+            const embedded = await outDoc.embedPage(srcPage, bbox);
+            const ew = bbox.right - bbox.left;
+            const eh = bbox.top - bbox.bottom;
+            const effW = (totalRotCW === 90 || totalRotCW === 270) ? eh : ew;
+            const effH = (totalRotCW === 90 || totalRotCW === 270) ? ew : eh;
+
+            const sc = Math.min(targetW / effW, targetH / effH);
+            const drawW = effW * sc;
+            const drawH = effH * sc;
+            const dx = marginPt + (targetW - drawW) / 2;
+            const dy = marginPt + bottomExtra + (targetH - drawH) / 2;
+
+            let drawX = dx, drawY = dy, rotCCW = 0;
+            if (totalRotCW === 0) {
+              drawX = dx; drawY = dy; rotCCW = 0;
+            } else if (totalRotCW === 90) {
+              drawX = dx; drawY = dy + drawH; rotCCW = -90;
+            } else if (totalRotCW === 180) {
+              drawX = dx + drawW; drawY = dy + drawH; rotCCW = 180;
+            } else if (totalRotCW === 270) {
+              drawX = dx + drawW; drawY = dy; rotCCW = 90;
+            }
+
+            const a4Page = outDoc.addPage([A4_W, A4_H]);
+            a4Page.drawPage(embedded, {
+              x: drawX,
+              y: drawY,
+              xScale: sc,
+              yScale: sc,
+              rotate: degrees(rotCCW),
+            });
+
+            if (state.pageNumbers && helv) {
+              const txt = `- ${i + 1} / ${total} -`;
+              const tw = helv.widthOfTextAtSize(txt, 9);
+              a4Page.drawText(txt, {
+                x: (A4_W - tw) / 2,
+                y: Math.max(8, marginPt * 0.55),
+                size: 9,
+                font: helv,
+                color: rgb(0.35, 0.35, 0.35),
+              });
+            }
+          }
+        } else {
+          // Print-enhanced 240 DPI mode
+          // Cache high-res rendered upright canvases per source page
+          const hiResCache = new Map();
+          for (let i = 0; i < total; i++) {
+            const pct = Math.round(((i + 1) / total) * 92);
+            exportProgressText.textContent = `漂白增强渲染第 ${i + 1} / ${total} 页 A4...`;
+            exportProgressPct.textContent = `${pct}%`;
+            exportProgressBar.style.width = `${pct}%`;
+            await new Promise((r) => setTimeout(r, 0));
+
+            const { pageIndex, side } = ordered[i];
+            const pState = state.pages[pageIndex];
+            let hiCanvas = hiResCache.get(pageIndex);
+            if (!hiCanvas) {
+              const pdfPage = await state.pdfJsDoc.getPage(pageIndex + 1);
+              const targetPx = Math.round(240 * (Math.max(pState.rotWidthPt, pState.rotHeightPt) / 72));
+              const rendered = await renderPageCanvas(pdfPage, pState.userRotCW, Math.min(3600, Math.max(2200, targetPx)));
+              hiCanvas = rendered.canvas;
+              hiResCache.set(pageIndex, hiCanvas);
+            }
+
+            const sw = hiCanvas.width, sh = hiCanvas.height;
+            const cx0 = Math.round(pState.crop.l * sw);
+            const cx1 = Math.round(pState.crop.r * sw);
+            const cy0 = Math.round(pState.crop.t * sh);
+            const cy1 = Math.round(pState.crop.b * sh);
+            const gx = cx0 + Math.round((cx1 - cx0) * pState.splitRatio);
+            const ovPx = Math.round(((state.overlapMm * MM_TO_PT) / pState.rotWidthPt) * sw);
+
+            const sx = side === "L" ? cx0 : Math.max(cx0, gx - ovPx);
+            const sxEnd = side === "L" ? Math.min(cx1, gx + ovPx) : cx1;
+            const sliceW = Math.max(1, sxEnd - sx);
+            const sliceH = Math.max(1, cy1 - cy0);
+
+            const sliceCanvas = document.createElement("canvas");
+            sliceCanvas.width = sliceW;
+            sliceCanvas.height = sliceH;
+            sliceCanvas.getContext("2d").drawImage(hiCanvas, sx, cy0, sliceW, sliceH, 0, 0, sliceW, sliceH);
+            applyPrintWhiten(sliceCanvas);
+
+            const blob = await new Promise((res) => sliceCanvas.toBlob(res, "image/jpeg", 0.92));
+            const jpgBytes = new Uint8Array(await blob.arrayBuffer());
+            const img = await outDoc.embedJpg(jpgBytes);
+
+            const sc = Math.min(targetW / sliceW, targetH / sliceH);
+            const drawW = sliceW * sc;
+            const drawH = sliceH * sc;
+            const dx = marginPt + (targetW - drawW) / 2;
+            const dy = marginPt + bottomExtra + (targetH - drawH) / 2;
+
+            const a4Page = outDoc.addPage([A4_W, A4_H]);
+            a4Page.drawImage(img, { x: dx, y: dy, width: drawW, height: drawH });
+
+            if (state.pageNumbers && helv) {
+              const txt = `- ${i + 1} / ${total} -`;
+              const tw = helv.widthOfTextAtSize(txt, 9);
+              a4Page.drawText(txt, {
+                x: (A4_W - tw) / 2,
+                y: Math.max(8, marginPt * 0.55),
+                size: 9,
+                font: helv,
+                color: rgb(0.35, 0.35, 0.35),
+              });
+            }
+          }
+          hiResCache.clear();
+        }
+
+        exportProgressText.textContent = "正在打包 PDF 文件...";
+        exportProgressPct.textContent = "98%";
+        exportProgressBar.style.width = "98%";
+
+        const outBytes = await outDoc.save();
+        const outName = state.fileName.replace(/\.pdf$/i, "") + "_竖向A4.pdf";
+        const url = URL.createObjectURL(new Blob([outBytes], { type: "application/pdf" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = outName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+        exportProgressPct.textContent = "100%";
+        exportProgressBar.style.width = "100%";
+        const sizeMb = (outBytes.length / (1024 * 1024)).toFixed(2);
+        showNotice(`✓ 已导出 ${outName}（${total} 页竖向 A4，${sizeMb} MB）`);
+      } catch (err) {
+        console.error(err);
+        showNotice("导出失败：" + (err && err.message ? err.message : err), true);
+      } finally {
+        state.isExporting = false;
+        exportBtn.disabled = false;
+        exportBtnSide.disabled = false;
+        setTimeout(() => {
+          exportProgressWrap.classList.add("hidden");
+        }, 1200);
+      }
+    }
+
+    // Event bindings
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-[var(--primary)]");
+    });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-[var(--primary)]");
+    });
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-[var(--primary)]");
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) loadPdfFile(f);
+    });
+    fileInput.addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) loadPdfFile(f);
+      fileInput.value = "";
+    });
+
+    exportBtn.addEventListener("click", exportA4Pdf);
+    exportBtnSide.addEventListener("click", exportA4Pdf);
+
+    prevPageBtn.addEventListener("click", () => {
+      if (state.currentPage > 0) {
+        state.currentPage--;
+        renderThumbStrip();
+        renderEditorCanvas();
+      }
+    });
+    nextPageBtn.addEventListener("click", () => {
+      if (state.currentPage < state.pages.length - 1) {
+        state.currentPage++;
+        renderThumbStrip();
+        renderEditorCanvas();
+      }
+    });
+
+    $("rotLeftBtn").addEventListener("click", async () => {
+      const p = state.pages[state.currentPage];
+      if (!p) return;
+      p.userRotCW = (p.userRotCW + 270) % 360;
+      await analyzePage(p, true);
+      renderThumbStrip();
+      renderEditorCanvas();
+    });
+
+    $("rotRightBtn").addEventListener("click", async () => {
+      const p = state.pages[state.currentPage];
+      if (!p) return;
+      p.userRotCW = (p.userRotCW + 90) % 360;
+      await analyzePage(p, true);
+      renderThumbStrip();
+      renderEditorCanvas();
+    });
+
+    $("autoDetectPageBtn").addEventListener("click", async () => {
+      const p = state.pages[state.currentPage];
+      if (!p) return;
+      const analysis = analyzeUprightCanvas(p.previewCanvas, true, true);
+      p.crop = analysis.crop;
+      p.splitRatio = analysis.splitRatio;
+      renderThumbStrip();
+      renderEditorCanvas();
+    });
+
+    $("resetCropPageBtn").addEventListener("click", () => {
+      const p = state.pages[state.currentPage];
+      if (!p) return;
+      p.crop = { l: 0, t: 0, r: 1, b: 1 };
+      p.splitRatio = 0.5;
+      renderThumbStrip();
+      renderEditorCanvas();
+    });
+
+    $("applyAllBtn").addEventListener("click", async () => {
+      const cur = state.pages[state.currentPage];
+      if (!cur) return;
+      for (const p of state.pages) {
+        if (p.index === cur.index) continue;
+        if (p.userRotCW !== cur.userRotCW) {
+          p.userRotCW = cur.userRotCW;
+          await analyzePage(p, true);
+        }
+        p.crop = { ...cur.crop };
+        p.splitRatio = cur.splitRatio;
+      }
+      renderThumbStrip();
+      renderEditorCanvas();
+      showNotice("已将当前页裁剪与中缝设置应用到全部页面");
+    });
+
+    async function reanalyzeAll(resetRot) {
+      if (!state.pages.length) return;
+      for (const p of state.pages) {
+        await analyzePage(p, !resetRot);
+      }
+      renderThumbStrip();
+      renderEditorCanvas();
+      if (state.viewMode === "preview") renderA4PreviewGrid();
+    }
+
+    $("reanalyzeAllBtn").addEventListener("click", () => reanalyzeAll(true));
+    globalRotateSelect.addEventListener("change", () => {
+      state.globalRotate = globalRotateSelect.value;
+      reanalyzeAll(true);
+    });
+    orderSelect.addEventListener("change", () => {
+      state.order = orderSelect.value;
+      renderEditorCanvas();
+      if (state.viewMode === "preview") renderA4PreviewGrid();
+    });
+    marginRange.addEventListener("input", () => {
+      state.marginMm = parseFloat(marginRange.value);
+      marginVal.textContent = `${state.marginMm} mm`;
+      if (state.viewMode === "preview") renderA4PreviewGrid();
+    });
+    overlapRange.addEventListener("input", () => {
+      state.overlapMm = parseFloat(overlapRange.value);
+      overlapVal.textContent = `${state.overlapMm} mm`;
+      renderEditorCanvas();
+      if (state.viewMode === "preview") renderA4PreviewGrid();
+    });
+    autoTrimCheck.addEventListener("change", () => {
+      state.autoTrim = autoTrimCheck.checked;
+      reanalyzeAll(false);
+    });
+    smartGutterCheck.addEventListener("change", () => {
+      state.smartGutter = smartGutterCheck.checked;
+      reanalyzeAll(false);
+    });
+    pageNumCheck.addEventListener("change", () => {
+      state.pageNumbers = pageNumCheck.checked;
+      if (state.viewMode === "preview") renderA4PreviewGrid();
+    });
+    document.querySelectorAll('input[name="exportMode"]').forEach((el) => {
+      el.addEventListener("change", () => {
+        if (el.checked) state.exportMode = el.value;
+      });
+    });
+
+    tabEdit.addEventListener("click", () => {
+      state.viewMode = "edit";
+      tabEdit.className = "px-3 py-1 rounded-md font-medium bg-[var(--card)] text-[var(--foreground)] shadow-sm transition-all";
+      tabPreview.className = "px-3 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-all";
+      editView.classList.remove("hidden");
+      previewView.classList.add("hidden");
+      renderEditorCanvas();
+    });
+    tabPreview.addEventListener("click", () => {
+      state.viewMode = "preview";
+      tabPreview.className = "px-3 py-1 rounded-md font-medium bg-[var(--card)] text-[var(--foreground)] shadow-sm transition-all";
+      tabEdit.className = "px-3 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-all";
+      editView.classList.add("hidden");
+      previewView.classList.remove("hidden");
+      renderA4PreviewGrid();
+    });
+
+    mobileSettingsBtn.addEventListener("click", () => {
+      settingsPanel.classList.toggle("hidden");
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.pages.length && state.viewMode === "edit") renderEditorCanvas();
+    });
+    window.addEventListener("themechange", () => {
+      if (state.pages.length && state.viewMode === "edit") renderEditorCanvas();
+    });
+  })();
+  </script>
+</body>
+</html>
