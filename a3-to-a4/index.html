@@ -73,9 +73,15 @@
       <div class="flex flex-wrap items-center gap-2">
         <label for="fileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/></svg>
-          <span id="uploadBtnLabel">选择 PDF</span>
+          <span id="uploadBtnLabel">选择 PDF / 图片</span>
         </label>
-        <input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+        <input id="fileInput" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/bmp,image/gif,.jpg,.jpeg,.png,.webp,.bmp,.gif" multiple class="hidden" />
+
+        <label id="appendBtn" for="appendInput" class="hidden cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors" title="继续追加更多图片或 PDF 页面">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>追加页面</span>
+        </label>
+        <input id="appendInput" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/bmp,image/gif,.jpg,.jpeg,.png,.webp,.bmp,.gif" multiple class="hidden" />
 
         <button id="exportBtn" disabled class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shadow-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 transition-opacity">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
@@ -94,16 +100,17 @@
           </svg>
         </div>
         <div class="space-y-1">
-          <p class="text-sm sm:text-base font-medium">拖拽 A3 试卷 PDF 到此处，或点击选择文件</p>
+          <p class="text-sm sm:text-base font-medium">拖拽 A3 试卷 PDF 或图片到此处，或点击选择文件</p>
           <p class="text-xs text-[var(--muted-foreground)]">
-            支持扫描全能王横/竖扫描件、WPS 扫描件、以及高清矢量 A3 试卷 PDF · 文件完全在本地处理，不上传服务器
+            支持 PDF、JPG、PNG、WebP 等格式（可多选或 Ctrl+V 直接粘贴截图）· 兼容扫描全能王/WPS 扫描件与手机拍图 · 纯本地处理不上传服务器
           </p>
         </div>
         <div class="flex flex-wrap justify-center gap-2 pt-2 text-xs text-[var(--muted-foreground)]">
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">支持 PDF 与多图批量</span>
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">自动旋转摆正</span>
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">智能识别空白中缝</span>
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">自动去扫描全能王角标</span>
-          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">支持手动拖拽中缝与裁边</span>
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">手动拖拽中缝与裁边</span>
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">无损保留原图/矢量清晰度</span>
         </div>
       </div>
@@ -112,7 +119,7 @@
     <!-- Loading Banner -->
     <section id="loadingState" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center space-y-3">
       <div class="inline-block w-7 h-7 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin"></div>
-      <div id="loadingText" class="text-sm font-medium">正在解析 PDF 并智能识别中缝...</div>
+      <div id="loadingText" class="text-sm font-medium">正在解析文件并智能识别中缝...</div>
       <div class="max-w-md mx-auto h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
         <div id="loadingBar" class="h-full bg-[var(--primary)] transition-all duration-150" style="width: 10%"></div>
       </div>
@@ -172,6 +179,9 @@
                   <button id="rotRightBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="本页顺时针旋转 90°">↻ 顺转90°</button>
                   <button id="autoDetectPageBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="重新智能识别本页内容区域与空白中缝">✨ 智能识别本页</button>
                   <button id="resetCropPageBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="恢复为整页50%平分">↺ 居中平分</button>
+                  <button id="moveLeftBtn" class="hidden px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] disabled:opacity-40" title="将本页往前移动一页">← 前移</button>
+                  <button id="moveRightBtn" class="hidden px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] disabled:opacity-40" title="将本页往后移动一页">后移 →</button>
+                  <button id="deletePageBtn" class="hidden px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] text-rose-500" title="删除当前页">删除本页</button>
                 </div>
                 <div class="flex items-center gap-2">
                   <span id="splitReadout" class="font-mono tabular-nums text-[var(--muted-foreground)]">中缝 50.0%</span>
@@ -332,13 +342,14 @@
     const A4_W = 595.2756;
     const A4_H = 841.8898;
     const MM_TO_PT = 72 / 25.4;
+    const A3_LONG_PT = 420 * MM_TO_PT;
 
     // App State
     const state = {
-      fileName: "",
-      pdfBytes: null, // Uint8Array
-      pdfJsDoc: null,
-      pages: [], // Array of page state objects
+      sourceTitle: "",
+      outputBaseName: "a3-to-a4",
+      pdfSources: [], // Array of { bytes, pdfJsDoc, fileName }
+      pages: [], // Array of page state objects (PDF or Image)
       currentPage: 0,
       viewMode: "edit", // "edit" | "preview"
       globalRotate: "auto",
@@ -350,6 +361,7 @@
       pageNumbers: false,
       exportMode: "lossless",
       isExporting: false,
+      isLoading: false,
       // Canvas drag state
       dragTarget: null, // "gutter" | "left" | "right" | "top" | "bottom" | null
       canvasTransform: { scale: 1, offX: 0, offY: 0, dispW: 0, dispH: 0 },
@@ -358,6 +370,8 @@
     // DOM refs
     const $ = (id) => document.getElementById(id);
     const fileInput = $("fileInput");
+    const appendInput = $("appendInput");
+    const appendBtn = $("appendBtn");
     const dropZone = $("dropZone");
     const emptyState = $("emptyState");
     const loadingState = $("loadingState");
@@ -377,6 +391,9 @@
     const pageDimsReadout = $("pageDimsReadout");
     const prevPageBtn = $("prevPageBtn");
     const nextPageBtn = $("nextPageBtn");
+    const moveLeftBtn = $("moveLeftBtn");
+    const moveRightBtn = $("moveRightBtn");
+    const deletePageBtn = $("deletePageBtn");
     const tabEdit = $("tabEdit");
     const tabPreview = $("tabPreview");
     const editView = $("editView");
@@ -408,6 +425,96 @@
 
     function hideNotice() {
       exportNotice.classList.add("hidden");
+    }
+
+    function isPdfFile(file) {
+      return file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+    }
+
+    function isImageFile(file) {
+      if (file.type && /^image\/(jpeg|png|webp|bmp|gif)$/i.test(file.type)) return true;
+      return /\.(jpe?g|png|webp|bmp|gif)$/i.test(file.name || "");
+    }
+
+    function inferImageMime(file) {
+      if (file.type && /^image\//i.test(file.type)) {
+        return file.type.toLowerCase() === "image/jpg" ? "image/jpeg" : file.type.toLowerCase();
+      }
+      const name = (file.name || "").toLowerCase();
+      if (name.endsWith(".png")) return "image/png";
+      if (name.endsWith(".webp")) return "image/webp";
+      if (name.endsWith(".bmp")) return "image/bmp";
+      if (name.endsWith(".gif")) return "image/gif";
+      return "image/jpeg";
+    }
+
+    function stripFileExt(name) {
+      return (name || "a3-to-a4").replace(/\.(pdf|jpe?g|png|webp|bmp|gif)$/i, "") || "a3-to-a4";
+    }
+
+    // Read EXIF orientation tag (0x0112) from JPEG bytes so lossless export knows
+    // whether raw bytes match browser EXIF-oriented rendering (orientation === 1).
+    function readJpegExifOrientation(bytes) {
+      if (!bytes || bytes.length < 12 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return 1;
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let offset = 2;
+      while (offset + 4 <= view.byteLength) {
+        if (view.getUint8(offset) !== 0xff) break;
+        const marker = view.getUint8(offset + 1);
+        offset += 2;
+        if (marker === 0xd9 || marker === 0xda) break; // EOI / SOS
+        if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+        if (offset + 2 > view.byteLength) break;
+        const segLen = view.getUint16(offset, false);
+        if (segLen < 2 || offset + segLen > view.byteLength) break;
+        if (marker === 0xe1 && segLen >= 16) {
+          // Check "Exif\0\0"
+          if (
+            view.getUint32(offset + 2, false) === 0x45786966 &&
+            view.getUint16(offset + 6, false) === 0x0000
+          ) {
+            const tiffStart = offset + 8;
+            const endian = view.getUint16(tiffStart, false);
+            const little = endian === 0x4949;
+            if (!little && endian !== 0x4d4d) return 1;
+            const ifdOff = view.getUint32(tiffStart + 4, little);
+            const dirStart = tiffStart + ifdOff;
+            if (dirStart + 2 > offset + segLen) return 1;
+            const entries = view.getUint16(dirStart, little);
+            for (let i = 0; i < entries; i++) {
+              const entryOff = dirStart + 2 + i * 12;
+              if (entryOff + 12 > offset + segLen) break;
+              if (view.getUint16(entryOff, little) === 0x0112) {
+                const val = view.getUint16(entryOff + 8, little);
+                return val >= 1 && val <= 8 ? val : 1;
+              }
+            }
+            return 1;
+          }
+        }
+        offset += segLen;
+      }
+      return 1;
+    }
+
+    function loadImageElement(file) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            resolve({ imgEl: img, objectUrl });
+          } else {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error("图片尺寸无效"));
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error(`无法解码图片 ${file.name || ""}`));
+        };
+        img.src = objectUrl;
+      });
     }
 
     function getThemeColors() {
@@ -638,6 +745,34 @@
       return { canvas, widthPt: baseVp.width, heightPt: baseVp.height };
     }
 
+    // Render a decoded image into an offscreen canvas with userRotCW applied
+    function renderImageCanvas(imgEl, userRotCW, targetMaxDim) {
+      const natW = imgEl.naturalWidth;
+      const natH = imgEl.naturalHeight;
+      const rot = ((userRotCW % 360) + 360) % 360;
+      const rotW = (rot === 90 || rot === 270) ? natH : natW;
+      const rotH = (rot === 90 || rot === 270) ? natW : natH;
+
+      const scale = Math.min(2, targetMaxDim / Math.max(rotW, rotH));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(rotW * scale));
+      canvas.height = Math.max(1, Math.round(rotH * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      const drawW = (rot === 90 || rot === 270) ? canvas.height : canvas.width;
+      const drawH = (rot === 90 || rot === 270) ? canvas.width : canvas.height;
+      ctx.drawImage(imgEl, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      // Virtual A3 physical scale (long edge = 420 mm) so mm readouts & overlapMm match real A3
+      const ptPerPx = A3_LONG_PT / Math.max(natW, natH);
+      return { canvas, widthPt: rotW * ptPerPx, heightPt: rotH * ptPerPx };
+    }
+
     function autoDetectRotation(pdfPage) {
       const vp0 = pdfPage.getViewport({ scale: 1 });
       if (vp0.width >= vp0.height) return 0;
@@ -645,15 +780,30 @@
       return 270;
     }
 
+    function autoDetectImageRotation(imgEl) {
+      if (imgEl.naturalWidth >= imgEl.naturalHeight) return 0;
+      return 270;
+    }
+
     async function analyzePage(pState, keepManualRotation = false) {
-      const pdfPage = await state.pdfJsDoc.getPage(pState.index + 1);
-      if (!keepManualRotation) {
-        pState.userRotCW = state.globalRotate === "auto"
-          ? autoDetectRotation(pdfPage)
-          : parseInt(state.globalRotate, 10);
+      let canvas, widthPt, heightPt;
+      if (pState.sourceType === "pdf") {
+        const pdfPage = await pState.pdfSource.pdfJsDoc.getPage(pState.srcPageIndex + 1);
+        if (!keepManualRotation) {
+          pState.userRotCW = state.globalRotate === "auto"
+            ? autoDetectRotation(pdfPage)
+            : parseInt(state.globalRotate, 10);
+        }
+        ({ canvas, widthPt, heightPt } = await renderPageCanvas(pdfPage, pState.userRotCW, 1100));
+      } else {
+        if (!keepManualRotation) {
+          pState.userRotCW = state.globalRotate === "auto"
+            ? autoDetectImageRotation(pState.imgEl)
+            : parseInt(state.globalRotate, 10);
+        }
+        ({ canvas, widthPt, heightPt } = renderImageCanvas(pState.imgEl, pState.userRotCW, 1100));
       }
 
-      const { canvas, widthPt, heightPt } = await renderPageCanvas(pdfPage, pState.userRotCW, 1100);
       pState.previewCanvas = canvas;
       pState.rotWidthPt = widthPt;
       pState.rotHeightPt = heightPt;
@@ -672,53 +822,201 @@
       pState.splitRatio = analysis.splitRatio;
     }
 
-    async function loadPdfFile(file) {
+    function cleanupAllSources() {
+      for (const p of state.pages) {
+        if (p.sourceType === "image" && p.objectUrl) {
+          URL.revokeObjectURL(p.objectUrl);
+        }
+      }
+      for (const src of state.pdfSources) {
+        if (src.pdfJsDoc && typeof src.pdfJsDoc.destroy === "function") {
+          src.pdfJsDoc.destroy().catch(() => {});
+        }
+      }
+      state.pdfSources = [];
+      state.pages = [];
+      state.currentPage = 0;
+    }
+
+    function reindexPages() {
+      state.pages.forEach((p, idx) => {
+        p.index = idx;
+      });
+    }
+
+    function updateHeaderSummary() {
+      const n = state.pages.length;
+      if (n === 0) {
+        workspace.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        appendBtn.classList.add("hidden");
+        uploadBtnLabel.textContent = "选择 PDF / 图片";
+        exportBtn.disabled = true;
+        return;
+      }
+
+      const uniqueNames = [];
+      const seen = new Set();
+      let hasPdf = false, hasImg = false;
+      for (const p of state.pages) {
+        const fname = p.sourceType === "pdf" ? p.pdfSource.fileName : p.fileName;
+        if (p.sourceType === "pdf") hasPdf = true;
+        else hasImg = true;
+        if (!seen.has(fname)) {
+          seen.add(fname);
+          uniqueNames.push(fname);
+        }
+      }
+
+      if (uniqueNames.length === 1) {
+        state.sourceTitle = uniqueNames[0];
+        state.outputBaseName = stripFileExt(uniqueNames[0]);
+      } else {
+        const unit = hasImg && !hasPdf ? "张图片" : "个文件";
+        state.sourceTitle = `${uniqueNames[0]} 等 ${uniqueNames.length} ${unit}`;
+        state.outputBaseName = `${stripFileExt(uniqueNames[0])}等${n}页`;
+      }
+
+      fileNameBadge.textContent = state.sourceTitle;
+      pageCountBadge.textContent = `${n} 页 A3 → ${n * 2} 页竖向 A4`;
+      uploadBtnLabel.textContent = "更换文件";
+      appendBtn.classList.remove("hidden");
+      exportBtn.disabled = false;
+
+      const multi = n > 1;
+      moveLeftBtn.classList.toggle("hidden", !multi);
+      moveRightBtn.classList.toggle("hidden", !multi);
+      deletePageBtn.classList.toggle("hidden", !multi);
+      moveLeftBtn.disabled = state.currentPage <= 0;
+      moveRightBtn.disabled = state.currentPage >= n - 1;
+    }
+
+    async function loadFiles(fileList, { append = false } = {}) {
+      if (state.isLoading) return;
+      const rawFiles = Array.from(fileList || []);
+      const validFiles = rawFiles.filter((f) => isPdfFile(f) || isImageFile(f));
+      if (!validFiles.length) {
+        if (rawFiles.length > 0) {
+          alert("仅支持 PDF 或常见图片格式（JPG、PNG、WebP、BMP、GIF）。");
+        }
+        return;
+      }
+
+      // Natural sort when selecting/dropping multiple files at once
+      if (validFiles.length > 1) {
+        validFiles.sort((a, b) =>
+          (a.name || "").localeCompare(b.name || "", undefined, { numeric: true, sensitivity: "base" })
+        );
+      }
+
+      state.isLoading = true;
       hideNotice();
+      const hadPages = append && state.pages.length > 0;
       emptyState.classList.add("hidden");
       workspace.classList.add("hidden");
       loadingState.classList.remove("hidden");
-      loadingText.textContent = `正在读取 ${file.name}...`;
+      loadingText.textContent = validFiles.length === 1
+        ? `正在读取 ${validFiles[0].name}...`
+        : `正在读取 ${validFiles.length} 个文件...`;
       loadingBar.style.width = "8%";
 
+      const addedPages = [];
+      const addedPdfSources = [];
+
       try {
-        const arrayBuf = await file.arrayBuffer();
-        const bytes = new Uint8Array(arrayBuf);
-        state.fileName = file.name;
-        state.pdfBytes = bytes;
-
-        // Open with pdf.js (clone buffer so pdf.js doesn't detach state.pdfBytes)
-        const loadingTask = window.pdfjsLib.getDocument({
-          data: bytes.slice(0),
-          isEvalSupported: false,
-          useSystemFonts: true,
-        });
-        state.pdfJsDoc = await loadingTask.promise;
-
-        const numPages = state.pdfJsDoc.numPages;
-        state.pages = [];
-        state.currentPage = 0;
-
-        for (let i = 0; i < numPages; i++) {
-          loadingText.textContent = `正在智能分析第 ${i + 1} / ${numPages} 页（摆正 · 去角标 · 找中缝）...`;
-          loadingBar.style.width = `${Math.round(12 + ((i + 1) / numPages) * 84)}%`;
-          const pState = {
-            index: i,
-            userRotCW: 0,
-            rotWidthPt: 842,
-            rotHeightPt: 595,
-            crop: { l: 0, t: 0, r: 1, b: 1 },
-            splitRatio: 0.5,
-            previewCanvas: null,
-            thumbCanvas: null,
-          };
-          await analyzePage(pState, false);
-          state.pages.push(pState);
+        // First pass: decode PDFs & images to count total pages for accurate progress
+        const queuedItems = [];
+        for (let fi = 0; fi < validFiles.length; fi++) {
+          const file = validFiles[fi];
+          if (isPdfFile(file)) {
+            loadingText.textContent = `正在解析 PDF：${file.name}...`;
+            const arrayBuf = await file.arrayBuffer();
+            const bytes = new Uint8Array(arrayBuf);
+            const loadingTask = window.pdfjsLib.getDocument({
+              data: bytes.slice(0),
+              isEvalSupported: false,
+              useSystemFonts: true,
+            });
+            const pdfJsDoc = await loadingTask.promise;
+            const pdfSource = { bytes, pdfJsDoc, fileName: file.name };
+            addedPdfSources.push(pdfSource);
+            for (let pi = 0; pi < pdfJsDoc.numPages; pi++) {
+              queuedItems.push({ sourceType: "pdf", pdfSource, srcPageIndex: pi });
+            }
+          } else {
+            loadingText.textContent = `正在读取图片：${file.name || "剪贴板图片"}...`;
+            const arrayBuf = await file.arrayBuffer();
+            const rawBytes = new Uint8Array(arrayBuf);
+            const mimeType = inferImageMime(file);
+            const exifOrientation = mimeType === "image/jpeg" ? readJpegExifOrientation(rawBytes) : 1;
+            const { imgEl, objectUrl } = await loadImageElement(file);
+            queuedItems.push({
+              sourceType: "image",
+              fileName: file.name || `图片_${fi + 1}.png`,
+              rawBytes,
+              mimeType,
+              exifOrientation,
+              imgEl,
+              objectUrl,
+            });
+          }
         }
 
-        fileNameBadge.textContent = file.name;
-        pageCountBadge.textContent = `${numPages} 页 A3 → ${numPages * 2} 页竖向 A4`;
-        uploadBtnLabel.textContent = "更换 PDF";
-        exportBtn.disabled = false;
+        const totalNew = queuedItems.length;
+        for (let i = 0; i < totalNew; i++) {
+          loadingText.textContent = `正在智能分析第 ${i + 1} / ${totalNew} 页（摆正 · 去角标 · 找中缝）...`;
+          loadingBar.style.width = `${Math.round(12 + ((i + 1) / totalNew) * 84)}%`;
+          const item = queuedItems[i];
+          const pState = item.sourceType === "pdf"
+            ? {
+                index: i,
+                sourceType: "pdf",
+                label: `${item.pdfSource.fileName} #${item.srcPageIndex + 1}`,
+                pdfSource: item.pdfSource,
+                srcPageIndex: item.srcPageIndex,
+                userRotCW: 0,
+                rotWidthPt: 842,
+                rotHeightPt: 595,
+                crop: { l: 0, t: 0, r: 1, b: 1 },
+                splitRatio: 0.5,
+                previewCanvas: null,
+                thumbCanvas: null,
+              }
+            : {
+                index: i,
+                sourceType: "image",
+                label: item.fileName,
+                fileName: item.fileName,
+                rawBytes: item.rawBytes,
+                mimeType: item.mimeType,
+                exifOrientation: item.exifOrientation,
+                imgEl: item.imgEl,
+                objectUrl: item.objectUrl,
+                userRotCW: 0,
+                rotWidthPt: 842,
+                rotHeightPt: 595,
+                crop: { l: 0, t: 0, r: 1, b: 1 },
+                splitRatio: 0.5,
+                previewCanvas: null,
+                thumbCanvas: null,
+              };
+          await analyzePage(pState, false);
+          addedPages.push(pState);
+        }
+
+        if (!hadPages) {
+          cleanupAllSources();
+          state.pdfSources = addedPdfSources;
+          state.pages = addedPages;
+          state.currentPage = 0;
+        } else {
+          const firstNewIdx = state.pages.length;
+          state.pdfSources.push(...addedPdfSources);
+          state.pages.push(...addedPages);
+          state.currentPage = firstNewIdx;
+        }
+        reindexPages();
+        updateHeaderSummary();
 
         loadingState.classList.add("hidden");
         workspace.classList.remove("hidden");
@@ -728,11 +1026,29 @@
         if (state.viewMode === "preview") {
           renderA4PreviewGrid();
         }
+        if (hadPages) {
+          showNotice(`✓ 已追加 ${addedPages.length} 页（共 ${state.pages.length} 页 A3）`);
+        }
       } catch (err) {
         console.error(err);
+        // Clean up partially loaded resources on error
+        for (const p of addedPages) {
+          if (p.sourceType === "image" && p.objectUrl) URL.revokeObjectURL(p.objectUrl);
+        }
+        for (const src of addedPdfSources) {
+          if (src.pdfJsDoc && typeof src.pdfJsDoc.destroy === "function") {
+            src.pdfJsDoc.destroy().catch(() => {});
+          }
+        }
         loadingState.classList.add("hidden");
-        emptyState.classList.remove("hidden");
-        alert("无法解析此 PDF 文件：" + (err && err.message ? err.message : err));
+        if (state.pages.length > 0) {
+          workspace.classList.remove("hidden");
+        } else {
+          emptyState.classList.remove("hidden");
+        }
+        alert("无法解析文件：" + (err && err.message ? err.message : err));
+      } finally {
+        state.isLoading = false;
       }
     }
 
@@ -741,6 +1057,7 @@
       state.pages.forEach((p, idx) => {
         const btn = document.createElement("button");
         const active = idx === state.currentPage;
+        btn.title = p.label || `P${idx + 1}`;
         btn.className = `shrink-0 rounded-lg border p-1.5 text-left transition-all ${
           active
             ? "border-[var(--primary)] bg-[var(--secondary)] ring-1 ring-[var(--primary)]"
@@ -773,7 +1090,8 @@
 
         const meta = document.createElement("div");
         meta.className = "mt-1 flex items-center justify-between text-[12px] font-mono tabular-nums";
-        meta.innerHTML = `<span>P${idx + 1}</span><span class="text-[var(--muted-foreground)]">${(p.splitRatio * 100).toFixed(0)}%</span>`;
+        const tag = p.sourceType === "image" ? "图" : "";
+        meta.innerHTML = `<span>P${idx + 1}${tag ? `<span class="ml-1 text-[10px] text-[var(--muted-foreground)]">${tag}</span>` : ""}</span><span class="text-[var(--muted-foreground)]">${(p.splitRatio * 100).toFixed(0)}%</span>`;
 
         btn.appendChild(wrap);
         btn.appendChild(meta);
@@ -783,6 +1101,8 @@
       pageIndicator.textContent = `${state.currentPage + 1} / ${state.pages.length}`;
       prevPageBtn.disabled = state.currentPage <= 0;
       nextPageBtn.disabled = state.currentPage >= state.pages.length - 1;
+      moveLeftBtn.disabled = state.currentPage <= 0;
+      moveRightBtn.disabled = state.currentPage >= state.pages.length - 1;
     }
 
     function getOrderedHalvesMeta() {
@@ -1167,9 +1487,45 @@
       ctx.putImageData(img, 0, 0);
     }
 
+    // Embed a source image page into outDoc (preserving raw JPEG/PNG bytes when possible,
+    // with EXIF-safe and format-safe canvas fallback).
+    async function embedSourceImageForLossless(outDoc, pState) {
+      if (pState.mimeType === "image/png") {
+        try {
+          return await outDoc.embedPng(pState.rawBytes);
+        } catch (e) {
+          console.warn("Direct embedPng failed, falling back to canvas re-encode:", e);
+        }
+      } else if (pState.mimeType === "image/jpeg" && pState.exifOrientation === 1) {
+        try {
+          return await outDoc.embedJpg(pState.rawBytes);
+        } catch (e) {
+          console.warn("Direct embedJpg failed, falling back to canvas re-encode:", e);
+        }
+      }
+
+      const natW = pState.imgEl.naturalWidth;
+      const natH = pState.imgEl.naturalHeight;
+      const scale = Math.min(1, 6000 / Math.max(natW, natH));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(natW * scale));
+      c.height = Math.max(1, Math.round(natH * scale));
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(pState.imgEl, 0, 0, c.width, c.height);
+
+      const usePng = pState.mimeType === "image/png" || pState.mimeType === "image/bmp" || pState.mimeType === "image/gif";
+      const blob = await new Promise((res) =>
+        usePng ? c.toBlob(res, "image/png") : c.toBlob(res, "image/jpeg", 0.95)
+      );
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      return usePng ? outDoc.embedPng(bytes) : outDoc.embedJpg(bytes);
+    }
+
     // Export Portrait A4 PDF!
     async function exportA4Pdf() {
-      if (!state.pdfBytes || state.isExporting) return;
+      if (!state.pages.length || state.isExporting) return;
       state.isExporting = true;
       hideNotice();
       exportBtn.disabled = true;
@@ -1177,7 +1533,17 @@
       exportProgressWrap.classList.remove("hidden");
 
       try {
-        const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib;
+        const {
+          PDFDocument,
+          StandardFonts,
+          rgb,
+          degrees,
+          pushGraphicsState,
+          popGraphicsState,
+          rectangle,
+          clip,
+          endPath,
+        } = window.PDFLib;
         const ordered = getOrderedHalvesMeta();
         const total = ordered.length;
         const marginPt = state.marginMm * MM_TO_PT;
@@ -1189,7 +1555,9 @@
         const helv = state.pageNumbers ? await outDoc.embedFont(StandardFonts.Helvetica) : null;
 
         if (state.exportMode === "lossless") {
-          const srcDoc = await PDFDocument.load(state.pdfBytes, { ignoreEncryption: true });
+          const pdfDocCache = new Map();
+          const pdfImgCache = new Map();
+
           for (let i = 0; i < total; i++) {
             const pct = Math.round(((i + 1) / total) * 92);
             exportProgressText.textContent = `无损排版第 ${i + 1} / ${total} 页 A4...`;
@@ -1199,10 +1567,6 @@
 
             const { pageIndex, side } = ordered[i];
             const pState = state.pages[pageIndex];
-            const srcPage = srcDoc.getPage(pageIndex);
-            const mb = srcPage.getMediaBox();
-            const intrinsicRot = ((srcPage.getRotation().angle || 0) % 360 + 360) % 360;
-            const totalRotCW = (intrinsicRot + pState.userRotCW) % 360;
 
             const ovFrac = (state.overlapMm * MM_TO_PT) / pState.rotWidthPt;
             const gx = pState.crop.l + (pState.crop.r - pState.crop.l) * pState.splitRatio;
@@ -1213,38 +1577,103 @@
               b: pState.crop.b,
             };
 
-            const bbox = mapRotatedNormToPdfBox(sliceNorm, mb, totalRotCW);
-            const embedded = await outDoc.embedPage(srcPage, bbox);
-            const ew = bbox.right - bbox.left;
-            const eh = bbox.top - bbox.bottom;
-            const effW = (totalRotCW === 90 || totalRotCW === 270) ? eh : ew;
-            const effH = (totalRotCW === 90 || totalRotCW === 270) ? ew : eh;
-
-            const sc = Math.min(targetW / effW, targetH / effH);
-            const drawW = effW * sc;
-            const drawH = effH * sc;
-            const dx = marginPt + (targetW - drawW) / 2;
-            const dy = marginPt + bottomExtra + (targetH - drawH) / 2;
-
-            let drawX = dx, drawY = dy, rotCCW = 0;
-            if (totalRotCW === 0) {
-              drawX = dx; drawY = dy; rotCCW = 0;
-            } else if (totalRotCW === 90) {
-              drawX = dx; drawY = dy + drawH; rotCCW = -90;
-            } else if (totalRotCW === 180) {
-              drawX = dx + drawW; drawY = dy + drawH; rotCCW = 180;
-            } else if (totalRotCW === 270) {
-              drawX = dx + drawW; drawY = dy; rotCCW = 90;
-            }
-
             const a4Page = outDoc.addPage([A4_W, A4_H]);
-            a4Page.drawPage(embedded, {
-              x: drawX,
-              y: drawY,
-              xScale: sc,
-              yScale: sc,
-              rotate: degrees(rotCCW),
-            });
+
+            if (pState.sourceType === "pdf") {
+              let srcDoc = pdfDocCache.get(pState.pdfSource);
+              if (!srcDoc) {
+                srcDoc = await PDFDocument.load(pState.pdfSource.bytes, { ignoreEncryption: true });
+                pdfDocCache.set(pState.pdfSource, srcDoc);
+              }
+              const srcPage = srcDoc.getPage(pState.srcPageIndex);
+              const mb = srcPage.getMediaBox();
+              const intrinsicRot = ((srcPage.getRotation().angle || 0) % 360 + 360) % 360;
+              const totalRotCW = (intrinsicRot + pState.userRotCW) % 360;
+
+              const bbox = mapRotatedNormToPdfBox(sliceNorm, mb, totalRotCW);
+              const embedded = await outDoc.embedPage(srcPage, bbox);
+              const ew = bbox.right - bbox.left;
+              const eh = bbox.top - bbox.bottom;
+              const effW = (totalRotCW === 90 || totalRotCW === 270) ? eh : ew;
+              const effH = (totalRotCW === 90 || totalRotCW === 270) ? ew : eh;
+
+              const sc = Math.min(targetW / effW, targetH / effH);
+              const drawW = effW * sc;
+              const drawH = effH * sc;
+              const dx = marginPt + (targetW - drawW) / 2;
+              const dy = marginPt + bottomExtra + (targetH - drawH) / 2;
+
+              let drawX = dx, drawY = dy, rotCCW = 0;
+              if (totalRotCW === 0) {
+                drawX = dx; drawY = dy; rotCCW = 0;
+              } else if (totalRotCW === 90) {
+                drawX = dx; drawY = dy + drawH; rotCCW = -90;
+              } else if (totalRotCW === 180) {
+                drawX = dx + drawW; drawY = dy + drawH; rotCCW = 180;
+              } else if (totalRotCW === 270) {
+                drawX = dx + drawW; drawY = dy; rotCCW = 90;
+              }
+
+              a4Page.drawPage(embedded, {
+                x: drawX,
+                y: drawY,
+                xScale: sc,
+                yScale: sc,
+                rotate: degrees(rotCCW),
+              });
+            } else {
+              let pdfImg = pdfImgCache.get(pState);
+              if (!pdfImg) {
+                pdfImg = await embedSourceImageForLossless(outDoc, pState);
+                pdfImgCache.set(pState, pdfImg);
+              }
+              const rot = ((pState.userRotCW % 360) + 360) % 360;
+              const imgW = pdfImg.width;
+              const imgH = pdfImg.height;
+              const rotW = (rot === 90 || rot === 270) ? imgH : imgW;
+              const rotH = (rot === 90 || rot === 270) ? imgW : imgH;
+
+              const sliceW = Math.max(1e-3, (sliceNorm.r - sliceNorm.l) * rotW);
+              const sliceH = Math.max(1e-3, (sliceNorm.b - sliceNorm.t) * rotH);
+              const sc = Math.min(targetW / sliceW, targetH / sliceH);
+              const drawW = sliceW * sc;
+              const drawH = sliceH * sc;
+              const dx = marginPt + (targetW - drawW) / 2;
+              const dy = marginPt + bottomExtra + (targetH - drawH) / 2;
+
+              const fullW = imgW * sc;
+              const fullH = imgH * sc;
+              const fullRotW = rotW * sc;
+              const fullRotH = rotH * sc;
+              const fullX = dx - sliceNorm.l * fullRotW;
+              const fullY = dy - (1 - sliceNorm.b) * fullRotH;
+
+              let imgX = fullX, imgY = fullY, rotCCW = 0;
+              if (rot === 0) {
+                imgX = fullX; imgY = fullY; rotCCW = 0;
+              } else if (rot === 90) {
+                imgX = fullX; imgY = fullY + fullRotH; rotCCW = -90;
+              } else if (rot === 180) {
+                imgX = fullX + fullRotW; imgY = fullY + fullRotH; rotCCW = 180;
+              } else if (rot === 270) {
+                imgX = fullX + fullRotW; imgY = fullY; rotCCW = 90;
+              }
+
+              a4Page.pushOperators(
+                pushGraphicsState(),
+                rectangle(dx, dy, drawW, drawH),
+                clip(),
+                endPath()
+              );
+              a4Page.drawImage(pdfImg, {
+                x: imgX,
+                y: imgY,
+                width: fullW,
+                height: fullH,
+                rotate: degrees(rotCCW),
+              });
+              a4Page.pushOperators(popGraphicsState());
+            }
 
             if (state.pageNumbers && helv) {
               const txt = `- ${i + 1} / ${total} -`;
@@ -1273,10 +1702,17 @@
             const pState = state.pages[pageIndex];
             let hiCanvas = hiResCache.get(pageIndex);
             if (!hiCanvas) {
-              const pdfPage = await state.pdfJsDoc.getPage(pageIndex + 1);
-              const targetPx = Math.round(240 * (Math.max(pState.rotWidthPt, pState.rotHeightPt) / 72));
-              const rendered = await renderPageCanvas(pdfPage, pState.userRotCW, Math.min(3600, Math.max(2200, targetPx)));
-              hiCanvas = rendered.canvas;
+              if (pState.sourceType === "pdf") {
+                const pdfPage = await pState.pdfSource.pdfJsDoc.getPage(pState.srcPageIndex + 1);
+                const targetPx = Math.round(240 * (Math.max(pState.rotWidthPt, pState.rotHeightPt) / 72));
+                const rendered = await renderPageCanvas(pdfPage, pState.userRotCW, Math.min(3600, Math.max(2200, targetPx)));
+                hiCanvas = rendered.canvas;
+              } else {
+                const natMax = Math.max(pState.imgEl.naturalWidth, pState.imgEl.naturalHeight);
+                const targetPx = Math.min(3600, natMax);
+                const rendered = renderImageCanvas(pState.imgEl, pState.userRotCW, targetPx);
+                hiCanvas = rendered.canvas;
+              }
               hiResCache.set(pageIndex, hiCanvas);
             }
 
@@ -1332,7 +1768,7 @@
         exportProgressBar.style.width = "98%";
 
         const outBytes = await outDoc.save();
-        const outName = state.fileName.replace(/\.pdf$/i, "") + "_竖向A4.pdf";
+        const outName = `${state.outputBaseName}_竖向A4.pdf`;
         const url = URL.createObjectURL(new Blob([outBytes], { type: "application/pdf" }));
         const a = document.createElement("a");
         a.href = url;
@@ -1351,7 +1787,7 @@
         showNotice("导出失败：" + (err && err.message ? err.message : err), true);
       } finally {
         state.isExporting = false;
-        exportBtn.disabled = false;
+        exportBtn.disabled = !state.pages.length;
         exportBtnSide.disabled = false;
         setTimeout(() => {
           exportProgressWrap.classList.add("hidden");
@@ -1371,13 +1807,36 @@
     dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
       dropZone.classList.remove("border-[var(--primary)]");
-      const f = e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) loadPdfFile(f);
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        loadFiles(e.dataTransfer.files, { append: false });
+      }
     });
     fileInput.addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (f) loadPdfFile(f);
+      if (e.target.files && e.target.files.length) {
+        loadFiles(e.target.files, { append: false });
+      }
       fileInput.value = "";
+    });
+    appendInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files.length) {
+        loadFiles(e.target.files, { append: true });
+      }
+      appendInput.value = "";
+    });
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const pasted = [];
+      for (const item of items) {
+        if (item.kind === "file" && item.type && item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) pasted.push(f);
+        }
+      }
+      if (pasted.length) {
+        e.preventDefault();
+        loadFiles(pasted, { append: state.pages.length > 0 });
+      }
     });
 
     exportBtn.addEventListener("click", exportA4Pdf);
@@ -1396,6 +1855,47 @@
         renderThumbStrip();
         renderEditorCanvas();
       }
+    });
+
+    moveLeftBtn.addEventListener("click", () => {
+      const idx = state.currentPage;
+      if (idx <= 0) return;
+      const [item] = state.pages.splice(idx, 1);
+      state.pages.splice(idx - 1, 0, item);
+      state.currentPage = idx - 1;
+      reindexPages();
+      updateHeaderSummary();
+      renderThumbStrip();
+      renderEditorCanvas();
+      if (state.viewMode === "preview") renderA4PreviewGrid();
+    });
+
+    moveRightBtn.addEventListener("click", () => {
+      const idx = state.currentPage;
+      if (idx >= state.pages.length - 1) return;
+      const [item] = state.pages.splice(idx, 1);
+      state.pages.splice(idx + 1, 0, item);
+      state.currentPage = idx + 1;
+      reindexPages();
+      updateHeaderSummary();
+      renderThumbStrip();
+      renderEditorCanvas();
+      if (state.viewMode === "preview") renderA4PreviewGrid();
+    });
+
+    deletePageBtn.addEventListener("click", () => {
+      if (state.pages.length <= 1) return;
+      const idx = state.currentPage;
+      const [removed] = state.pages.splice(idx, 1);
+      if (removed && removed.sourceType === "image" && removed.objectUrl) {
+        URL.revokeObjectURL(removed.objectUrl);
+      }
+      state.currentPage = Math.min(idx, state.pages.length - 1);
+      reindexPages();
+      updateHeaderSummary();
+      renderThumbStrip();
+      renderEditorCanvas();
+      if (state.viewMode === "preview") renderA4PreviewGrid();
     });
 
     $("rotLeftBtn").addEventListener("click", async () => {
