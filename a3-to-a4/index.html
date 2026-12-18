@@ -600,8 +600,13 @@
         const cleanStyle = document.createElement("style");
         cleanStyle.textContent =
           ".a3docx-wrapper{background:#ffffff!important;padding:0!important;align-items:flex-start!important;}" +
-          "section.a3docx{box-shadow:none!important;margin:0!important;background:#ffffff!important;color:#000000;}";
+          "section.a3docx{box-shadow:none!important;margin:0!important;background:#ffffff!important;color:#000000;}" +
+          "p.a3docx-num-done::before,p.a3docx-num-done:before{content:none!important;display:none!important;}";
         styleBox.appendChild(cleanStyle);
+
+        // Materialize CSS counter() pseudo-elements into real DOM spans before modern-screenshot
+        // because modern-screenshot strips counter(...) from ::before content.
+        materializeDocxNumbering(bodyBox, styleBox);
 
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
@@ -635,6 +640,17 @@
           const cssH = Math.max(100, Math.round(rect.height || sec.scrollHeight || 794));
           const maxDim = Math.max(cssW, cssH);
           const scale = Math.min(2.4, Math.max(1.5, 2800 / maxDim), 3600 / maxDim);
+
+          // Detect explicit Word multi-column layout (<w:cols w:num="..."> -> article column-count)
+          let detectedCols = null;
+          const articles = Array.from(sec.querySelectorAll("article"));
+          for (const art of articles) {
+            const cc = parseInt(getComputedStyle(art).columnCount, 10);
+            if (cc >= 1 && cc <= 4) {
+              detectedCols = cc;
+              break;
+            }
+          }
 
           const renderedCanvas = await window.modernScreenshot.domToCanvas(sec, {
             scale,
@@ -679,6 +695,7 @@
               originKind: "docx",
               fileName: file.name,
               label: `${file.name} #${pageNum}`,
+              defaultCols: detectedCols,
               rawBytes,
               mimeType: "image/png",
               exifOrientation: 1,
@@ -691,6 +708,251 @@
         return { items, hasFormulaOrVector };
       } finally {
         host.remove();
+      }
+    }
+
+    function formatCssCounterValue(num, fmt) {
+      const n = Math.trunc(num);
+      const f = (fmt || "decimal").trim().toLowerCase();
+      if (f === "none") return "";
+      if (f === "decimal-leading-zero") {
+        return n >= 0 && n < 10 ? `0${n}` : String(n);
+      }
+      if (f === "lower-alpha" || f === "lower-latin" || f === "upper-alpha" || f === "upper-latin") {
+        if (n <= 0) return String(n);
+        let x = n;
+        let out = "";
+        const base = f.startsWith("upper") ? 65 : 97;
+        while (x > 0) {
+          x--;
+          out = String.fromCharCode(base + (x % 26)) + out;
+          x = Math.floor(x / 26);
+        }
+        return out;
+      }
+      if (f === "lower-roman" || f === "upper-roman") {
+        if (n <= 0 || n >= 4000) return String(n);
+        const vals = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+        const syms = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"];
+        let x = n, out = "";
+        for (let i = 0; i < vals.length; i++) {
+          while (x >= vals[i]) {
+            out += syms[i];
+            x -= vals[i];
+          }
+        }
+        return f.startsWith("lower") ? out.toLowerCase() : out;
+      }
+      if (
+        f === "simp-chinese-informal" ||
+        f === "cjk-ideographic" ||
+        f === "japanese-informal" ||
+        f === "chinesecounting"
+      ) {
+        if (n === 0) return "零";
+        if (n < 0 || n >= 10000) return String(n);
+        const d = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+        const units = ["", "十", "百", "千"];
+        const s = String(n);
+        let out = "";
+        let zeroPending = false;
+        for (let i = 0; i < s.length; i++) {
+          const digit = parseInt(s[i], 10);
+          const pos = s.length - 1 - i;
+          if (digit === 0) {
+            zeroPending = true;
+          } else {
+            if (zeroPending && out) out += "零";
+            zeroPending = false;
+            if (!(digit === 1 && pos === 1 && s.length === 2)) {
+              out += d[digit];
+            }
+            out += units[pos];
+          }
+        }
+        return out;
+      }
+      if (f === "simp-chinese-formal" || f === "trad-chinese-formal") {
+        const d = ["零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"];
+        if (n >= 0 && n <= 9) return d[n];
+        return String(n);
+      }
+      if (f === "cjk-decimal") {
+        const d = "〇一二三四五六七八九";
+        return String(n).replace(/\d/g, (ch) => d[parseInt(ch, 10)]);
+      }
+      if (f === "cjk-heavenly-stem") {
+        const stems = "甲乙丙丁戊己庚辛壬癸";
+        return n >= 1 && n <= stems.length ? stems[n - 1] : String(n);
+      }
+      if (f === "cjk-earthly-branch") {
+        const branches = "子丑寅卯辰巳午未申酉戌亥";
+        return n >= 1 && n <= branches.length ? branches[n - 1] : String(n);
+      }
+      if (f === "decimal-enclosed-circle" || f === "decimalenclosedcircle") {
+        if (n >= 1 && n <= 20) return String.fromCodePoint(0x2460 + n - 1);
+        return String(n);
+      }
+      return String(n);
+    }
+
+    function decodeCssStringToken(raw) {
+      return raw.replace(/\\([0-9a-fA-F]{1,6})\s?|\\(.)/g, (_, hex, ch) => {
+        if (hex) {
+          const cp = parseInt(hex, 16);
+          if (cp === 9) return "\u00a0"; // Tab -> non-breaking space in inline span
+          return String.fromCodePoint(cp);
+        }
+        return ch;
+      });
+    }
+
+    function evaluateCssContentExpr(expr, counters) {
+      let out = "";
+      let i = 0;
+      const len = expr.length;
+      while (i < len) {
+        const ch = expr[i];
+        if (ch === '"' || ch === "'") {
+          const quote = ch;
+          i++;
+          let buf = "";
+          while (i < len && expr[i] !== quote) {
+            if (expr[i] === "\\" && i + 1 < len) {
+              buf += expr[i] + expr[i + 1];
+              i += 2;
+            } else {
+              buf += expr[i++];
+            }
+          }
+          if (i < len) i++; // skip closing quote
+          out += decodeCssStringToken(buf);
+        } else if (expr.slice(i).startsWith("counter(")) {
+          const close = expr.indexOf(")", i + 8);
+          if (close === -1) break;
+          const inside = expr.slice(i + 8, close).trim();
+          const comma = inside.indexOf(",");
+          const name = (comma === -1 ? inside : inside.slice(0, comma)).trim();
+          const fmt = comma === -1 ? "decimal" : inside.slice(comma + 1).trim();
+          out += formatCssCounterValue(counters[name] ?? 0, fmt);
+          i = close + 1;
+        } else {
+          i++;
+        }
+      }
+      return out;
+    }
+
+    function materializeDocxNumbering(bodyBox, styleBox) {
+      const styleTexts = Array.from(styleBox.querySelectorAll("style"))
+        .map((s) => s.textContent || "")
+        .join("\n");
+      if (!styleTexts.includes("counter(")) return;
+
+      const counters = Object.create(null);
+      const beforeRules = new Map(); // className -> { contentExpr, increment }
+      const counterSets = new Map(); // className -> Array<[name, val]>
+
+      // Parse CSS blocks generated by docx-preview
+      const blockRe = /([^{}]+)\{([^{}]*)\}/g;
+      let m;
+      while ((m = blockRe.exec(styleTexts)) !== null) {
+        const selector = m[1].trim();
+        const body = m[2];
+
+        const resetMatch = body.match(/counter-reset\s*:\s*([^;]+)/i);
+        if (resetMatch) {
+          const tokens = resetMatch[1].trim().split(/\s+/);
+          for (let i = 0; i < tokens.length; ) {
+            const name = tokens[i];
+            const next = tokens[i + 1];
+            if (next !== undefined && /^-?\d+$/.test(next)) {
+              counters[name] = parseInt(next, 10);
+              i += 2;
+            } else {
+              counters[name] = 0;
+              i += 1;
+            }
+          }
+        }
+
+        const setMatch = body.match(/counter-set\s*:\s*([^;]+)/i);
+        if (setMatch) {
+          const clsM = selector.match(/p\.(a3docx-num-[^\s:]+)/);
+          if (clsM) {
+            const tokens = setMatch[1].trim().split(/\s+/);
+            const pairs = counterSets.get(clsM[1]) || [];
+            for (let i = 0; i < tokens.length; ) {
+              const name = tokens[i];
+              const next = tokens[i + 1];
+              if (next !== undefined && /^-?\d+$/.test(next)) {
+                pairs.push([name, parseInt(next, 10)]);
+                i += 2;
+              } else {
+                pairs.push([name, 0]);
+                i += 1;
+              }
+            }
+            counterSets.set(clsM[1], pairs);
+          }
+        }
+
+        const beforeClsM = selector.match(/p\.(a3docx-num-[^\s:]+)::?before\b/);
+        if (beforeClsM) {
+          const contentM = body.match(/content\s*:\s*([^;]+)/i);
+          const incM = body.match(/counter-increment\s*:\s*([^\s;]+)/i);
+          if (contentM && contentM[1].includes("counter(")) {
+            beforeRules.set(beforeClsM[1], {
+              contentExpr: contentM[1].trim(),
+              increment: incM ? incM[1].trim() : null,
+            });
+          }
+        }
+      }
+
+      if (!beforeRules.size) return;
+
+      const allParas = bodyBox.querySelectorAll("p");
+      for (const p of allParas) {
+        let numCls = null;
+        for (const cls of p.classList) {
+          if (beforeRules.has(cls) || counterSets.has(cls)) {
+            numCls = cls;
+            break;
+          }
+        }
+        if (!numCls) continue;
+
+        const sets = counterSets.get(numCls);
+        if (sets) {
+          for (const [cName, cVal] of sets) {
+            counters[cName] = cVal;
+          }
+        }
+
+        const rule = beforeRules.get(numCls);
+        if (!rule) continue;
+        if (rule.increment) {
+          counters[rule.increment] = (counters[rule.increment] ?? 0) + 1;
+        }
+        const label = evaluateCssContentExpr(rule.contentExpr, counters);
+        if (!label) continue;
+
+        const cs = getComputedStyle(p, "::before");
+        const span = document.createElement("span");
+        span.className = "a3docx-num-span";
+        span.textContent = label;
+        span.style.color = cs.color || "inherit";
+        span.style.fontFamily = cs.fontFamily || "inherit";
+        span.style.fontSize = cs.fontSize || "inherit";
+        span.style.fontWeight = cs.fontWeight || "inherit";
+        span.style.fontStyle = cs.fontStyle || "inherit";
+        if (!/[\s\u00a0]$/.test(label)) {
+          span.style.marginRight = "0.3em";
+        }
+
+        p.insertBefore(span, p.firstChild);
+        p.classList.add("a3docx-num-done");
       }
     }
 
@@ -1084,7 +1346,7 @@
       pState.rotHeightPt = heightPt;
 
       if (!keepManualCols || !pState.colsManual) {
-        pState.cols = autoDetectCols(widthPt, heightPt);
+        pState.cols = pState.defaultCols || autoDetectCols(widthPt, heightPt);
         pState.colsManual = false;
       }
 
@@ -1312,7 +1574,8 @@
                 rotWidthPt: 842,
                 rotHeightPt: 595,
                 crop: { l: 0, t: 0, r: 1, b: 1 },
-                cols: 2,
+                cols: item.defaultCols || 2,
+                defaultCols: item.defaultCols || null,
                 colsManual: false,
                 splitRatios: [0.5],
                 previewCanvas: null,
