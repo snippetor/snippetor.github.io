@@ -77,6 +77,12 @@
         </label>
         <input id="pdfInput" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
 
+        <label for="wordInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span id="uploadWordLabel">选择 Word</span>
+        </label>
+        <input id="wordInput" type="file" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" multiple class="hidden" />
+
         <label for="imageInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <span id="uploadImgLabel">选择图片</span>
@@ -84,16 +90,14 @@
         <input id="imageInput" type="file" accept="image/*" multiple class="hidden" />
         <input id="anyFileInput" type="file" multiple class="hidden" />
 
-        <label id="appendPdfBtn" for="appendPdfInput" class="hidden cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors" title="继续追加更多 PDF 页面">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>追加 PDF</span>
-        </label>
+        <div id="appendGroup" class="hidden inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs overflow-hidden divide-x divide-[var(--border)]">
+          <span class="px-2 py-1.5 text-[var(--muted-foreground)] bg-[var(--secondary)] select-none">+追加</span>
+          <label for="appendPdfInput" class="cursor-pointer px-2 py-1.5 hover:bg-[var(--secondary)] font-medium transition-colors" title="追加 PDF 页面">PDF</label>
+          <label for="appendWordInput" class="cursor-pointer px-2 py-1.5 hover:bg-[var(--secondary)] font-medium transition-colors" title="追加 Word (.docx) 页面">Word</label>
+          <label for="appendImageInput" class="cursor-pointer px-2 py-1.5 hover:bg-[var(--secondary)] font-medium transition-colors" title="追加图片">图片</label>
+        </div>
         <input id="appendPdfInput" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
-
-        <label id="appendImgBtn" for="appendImageInput" class="hidden cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors" title="继续追加更多图片">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>追加图片</span>
-        </label>
+        <input id="appendWordInput" type="file" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" multiple class="hidden" />
         <input id="appendImageInput" type="file" accept="image/*" multiple class="hidden" />
 
         <button id="exportBtn" disabled class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shadow-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 transition-opacity">
@@ -113,9 +117,9 @@
           </svg>
         </div>
         <div class="space-y-1">
-          <p class="text-sm sm:text-base font-medium">选择或拖拽 A3 试卷 PDF / 图片到此处</p>
+          <p class="text-sm sm:text-base font-medium">选择或拖拽 A3 试卷 PDF / Word / 图片到此处</p>
           <p class="text-xs text-[var(--muted-foreground)]">
-            支持 PDF、JPG、PNG、WebP 等格式（可多选或 Ctrl+V 直接粘贴截图）· 兼容扫描全能王/WPS 扫描件与手机拍图 · 纯本地处理不上传服务器
+            支持 PDF、Word (.docx)、JPG、PNG、WebP 等格式（可多选或 Ctrl+V 直接粘贴截图）· 兼容扫描全能王/WPS 扫描件与手机拍图 · 纯本地处理不上传服务器
           </p>
         </div>
         <div class="flex flex-wrap justify-center gap-3 pt-1">
@@ -123,18 +127,22 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
             <span>选择 PDF 文件</span>
           </label>
+          <label for="wordInput" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs sm:text-sm font-medium transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>选择 Word (.docx)</span>
+          </label>
           <label for="imageInput" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs sm:text-sm font-medium transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             <span>选择 / 拍摄图片</span>
           </label>
         </div>
         <div class="flex flex-wrap justify-center gap-2 pt-2 text-xs text-[var(--muted-foreground)]">
-          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">支持 PDF 与多图批量</span>
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">支持 PDF / Word / 多图</span>
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">单页可设 1–4 栏</span>
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">自动旋转摆正</span>
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">智能识别空白中缝</span>
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">自动去扫描全能王角标</span>
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">手动拖拽中缝与裁边</span>
-          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">无损保留原图/矢量清晰度</span>
         </div>
       </div>
     </section>
@@ -366,6 +374,7 @@
   </div>
 
   <script src="./assets/vendor.js"></script>
+  <script src="./assets/docx-vendor.js"></script>
 
   <script>
   (function () {
@@ -379,7 +388,7 @@
       sourceTitle: "",
       outputBaseName: "a3-to-a4",
       pdfSources: [], // Array of { bytes, pdfJsDoc, fileName }
-      pages: [], // Array of page state objects (PDF or Image)
+      pages: [], // Array of page state objects (PDF or Image/Word)
       currentPage: 0,
       viewMode: "edit", // "edit" | "preview"
       globalRotate: "auto",
@@ -393,19 +402,20 @@
       isExporting: false,
       isLoading: false,
       // Canvas drag state
-      dragTarget: null, // "gutter" | "left" | "right" | "top" | "bottom" | null
+      dragTarget: null, // "gutter:k" | "left" | "right" | "top" | "bottom" | null
       canvasTransform: { scale: 1, offX: 0, offY: 0, dispW: 0, dispH: 0 },
     };
 
     // DOM refs
     const $ = (id) => document.getElementById(id);
     const pdfInput = $("pdfInput");
+    const wordInput = $("wordInput");
     const imageInput = $("imageInput");
     const anyFileInput = $("anyFileInput");
+    const appendGroup = $("appendGroup");
     const appendPdfInput = $("appendPdfInput");
+    const appendWordInput = $("appendWordInput");
     const appendImageInput = $("appendImageInput");
-    const appendPdfBtn = $("appendPdfBtn");
-    const appendImgBtn = $("appendImgBtn");
     const dropZone = $("dropZone");
     const emptyState = $("emptyState");
     const loadingState = $("loadingState");
@@ -415,6 +425,7 @@
     const fileNameBadge = $("fileNameBadge");
     const pageCountBadge = $("pageCountBadge");
     const uploadPdfLabel = $("uploadPdfLabel");
+    const uploadWordLabel = $("uploadWordLabel");
     const uploadImgLabel = $("uploadImgLabel");
     const exportBtn = $("exportBtn");
     const exportBtnSide = $("exportBtnSide");
@@ -466,6 +477,20 @@
       return file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
     }
 
+    function isDocxFile(file) {
+      return (
+        file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        /\.docx$/i.test(file.name || "")
+      );
+    }
+
+    function isLegacyDocFile(file) {
+      return (
+        !isDocxFile(file) &&
+        (file.type === "application/msword" || /\.doc$/i.test(file.name || ""))
+      );
+    }
+
     function isImageFile(file) {
       if (file.type && /^image\//i.test(file.type)) return true;
       return /\.(jpe?g|png|webp|bmp|gif|avif|heic|heif)$/i.test(file.name || "");
@@ -484,7 +509,189 @@
     }
 
     function stripFileExt(name) {
-      return (name || "a3-to-a4").replace(/\.(pdf|jpe?g|png|webp|bmp|gif)$/i, "") || "a3-to-a4";
+      return (name || "a3-to-a4").replace(/\.(pdf|docx?|jpe?g|png|webp|bmp|gif|avif|heic|heif)$/i, "") || "a3-to-a4";
+    }
+
+    let docxLibsPromise = null;
+    function ensureDocxLibs() {
+      if (window.JSZip && window.docx && window.modernScreenshot) {
+        return Promise.resolve();
+      }
+      if (!docxLibsPromise) {
+        docxLibsPromise = new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "./assets/docx-vendor.js";
+          s.onload = () => {
+            if (window.JSZip && window.docx && window.modernScreenshot) {
+              resolve();
+            } else {
+              docxLibsPromise = null;
+              reject(new Error("Word 解析库初始化失败"));
+            }
+          };
+          s.onerror = () => {
+            docxLibsPromise = null;
+            reject(new Error("无法加载 Word 解析库（./assets/docx-vendor.js）"));
+          };
+          document.head.appendChild(s);
+        });
+      }
+      return docxLibsPromise;
+    }
+
+    async function renderDocxFileToPageItems(file, onStatus) {
+      const arrayBuf = await file.arrayBuffer();
+      const head = new Uint8Array(arrayBuf, 0, Math.min(8, arrayBuf.byteLength));
+      // Check legacy binary OLE2 .doc signature: D0 CF 11 E0
+      if (head.length >= 4 && head[0] === 0xd0 && head[1] === 0xcf && head[2] === 0x11 && head[3] === 0xe0) {
+        throw new Error(`「${file.name}」为旧版二进制 .doc 格式，请先在 Word 或 WPS 中另存为 .docx 或导出为 PDF 后再上传。`);
+      }
+      if (head.length < 2 || head[0] !== 0x50 || head[1] !== 0x4b) {
+        throw new Error(`「${file.name}」不是有效的 .docx 文件（可能已损坏或实为旧版 .doc）。`);
+      }
+
+      if (onStatus) onStatus(`正在加载 Word 解析引擎...`);
+      await ensureDocxLibs();
+
+      // Inspect ZIP contents for potential browser-unsupported WMF/EMF or OMML equations
+      let hasFormulaOrVector = false;
+      try {
+        const zip = await window.JSZip.loadAsync(arrayBuf);
+        const paths = Object.keys(zip.files);
+        if (paths.some((p) => /^word\/media\/.*\.(wmf|emf)$/i.test(p))) {
+          hasFormulaOrVector = true;
+        } else if (zip.files["word/document.xml"]) {
+          const xml = await zip.files["word/document.xml"].async("string");
+          if (xml.includes("<m:oMath")) hasFormulaOrVector = true;
+        }
+      } catch (e) {
+        console.warn("DOCX pre-inspection skipped:", e);
+      }
+
+      if (onStatus) onStatus(`正在排版渲染 Word：${file.name}...`);
+
+      const host = document.createElement("div");
+      host.style.cssText =
+        "position:fixed;left:-100000px;top:0;pointer-events:none;z-index:-1;background:#ffffff;color:#000000;";
+      const styleBox = document.createElement("div");
+      const bodyBox = document.createElement("div");
+      host.appendChild(styleBox);
+      host.appendChild(bodyBox);
+      document.body.appendChild(host);
+
+      try {
+        await window.docx.renderAsync(arrayBuf, bodyBox, styleBox, {
+          inWrapper: true,
+          ignoreWidth: false,
+          ignoreHeight: false,
+          ignoreFonts: false,
+          breakPages: true,
+          ignoreLastRenderedPageBreak: false,
+          experimental: true,
+          trimXmlDeclaration: true,
+          useBase64URL: true,
+          renderHeaders: true,
+          renderFooters: true,
+          renderFootnotes: true,
+          renderEndnotes: true,
+          className: "a3docx",
+        });
+
+        const cleanStyle = document.createElement("style");
+        cleanStyle.textContent =
+          ".a3docx-wrapper{background:#ffffff!important;padding:0!important;align-items:flex-start!important;}" +
+          "section.a3docx{box-shadow:none!important;margin:0!important;background:#ffffff!important;color:#000000;}";
+        styleBox.appendChild(cleanStyle);
+
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        const imgs = Array.from(bodyBox.querySelectorAll("img"));
+        await Promise.all(
+          imgs.map((img) =>
+            img.complete
+              ? Promise.resolve()
+              : new Promise((res) => {
+                  img.onload = res;
+                  img.onerror = res;
+                })
+          )
+        );
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        let sections = Array.from(bodyBox.querySelectorAll("section.a3docx"));
+        if (!sections.length) {
+          sections = [bodyBox];
+        }
+
+        const items = [];
+        for (let idx = 0; idx < sections.length; idx++) {
+          if (onStatus) {
+            onStatus(`正在渲染 Word 第 ${idx + 1} / ${sections.length} 页：${file.name}...`);
+          }
+          const sec = sections[idx];
+          const rect = sec.getBoundingClientRect();
+          const cssW = Math.max(100, Math.round(rect.width || sec.scrollWidth || 1122));
+          const cssH = Math.max(100, Math.round(rect.height || sec.scrollHeight || 794));
+          const maxDim = Math.max(cssW, cssH);
+          const scale = Math.min(2.4, Math.max(1.5, 2800 / maxDim), 3600 / maxDim);
+
+          const renderedCanvas = await window.modernScreenshot.domToCanvas(sec, {
+            scale,
+            backgroundColor: "#ffffff",
+            width: cssW,
+            height: cssH,
+          });
+
+          // If a single section dramatically overflows its nominal page minHeight (no explicit page breaks),
+          // slice it vertically into page-sized sheets so pages aren't squished.
+          const nominalMinH = parseFloat(getComputedStyle(sec).minHeight) || 0;
+          const canvasesToPush = [];
+          if (nominalMinH > 200 && cssH > nominalMinH * 1.35) {
+            const sliceCssH = nominalMinH;
+            const numSlices = Math.ceil(cssH / sliceCssH);
+            const slicePxH = Math.round(sliceCssH * scale);
+            for (let s = 0; s < numSlices; s++) {
+              const sy = s * slicePxH;
+              const sh = Math.min(slicePxH, renderedCanvas.height - sy);
+              if (sh <= 8) break;
+              const c = document.createElement("canvas");
+              c.width = renderedCanvas.width;
+              c.height = slicePxH;
+              const cctx = c.getContext("2d");
+              cctx.fillStyle = "#ffffff";
+              cctx.fillRect(0, 0, c.width, c.height);
+              cctx.drawImage(renderedCanvas, 0, sy, renderedCanvas.width, sh, 0, 0, renderedCanvas.width, sh);
+              canvasesToPush.push(c);
+            }
+          } else {
+            canvasesToPush.push(renderedCanvas);
+          }
+
+          for (const pageCanvas of canvasesToPush) {
+            const pageNum = items.length + 1;
+            const blob = await new Promise((res) => pageCanvas.toBlob(res, "image/png"));
+            if (!blob) throw new Error("Word 页面渲染为图片失败");
+            const rawBytes = new Uint8Array(await blob.arrayBuffer());
+            const { imgEl, objectUrl } = await loadImageElement(blob);
+            items.push({
+              sourceType: "image",
+              originKind: "docx",
+              fileName: file.name,
+              label: `${file.name} #${pageNum}`,
+              rawBytes,
+              mimeType: "image/png",
+              exifOrientation: 1,
+              imgEl,
+              objectUrl,
+            });
+          }
+        }
+
+        return { items, hasFormulaOrVector };
+      } finally {
+        host.remove();
+      }
     }
 
     // Read EXIF orientation tag (0x0112) from JPEG bytes so lossless export knows
@@ -934,9 +1141,9 @@
       if (n === 0) {
         workspace.classList.add("hidden");
         emptyState.classList.remove("hidden");
-        appendPdfBtn.classList.add("hidden");
-        appendImgBtn.classList.add("hidden");
+        appendGroup.classList.add("hidden");
         uploadPdfLabel.textContent = "选择 PDF";
+        uploadWordLabel.textContent = "选择 Word";
         uploadImgLabel.textContent = "选择图片";
         exportBtn.disabled = true;
         return;
@@ -944,12 +1151,13 @@
 
       const uniqueNames = [];
       const seen = new Set();
-      let hasPdf = false, hasImg = false;
+      let hasPdf = false, hasDocx = false, hasImg = false;
       let totalA4 = 0;
       for (const p of state.pages) {
         totalA4 += p.cols || 2;
         const fname = p.sourceType === "pdf" ? p.pdfSource.fileName : p.fileName;
         if (p.sourceType === "pdf") hasPdf = true;
+        else if (p.originKind === "docx") hasDocx = true;
         else hasImg = true;
         if (!seen.has(fname)) {
           seen.add(fname);
@@ -961,7 +1169,7 @@
         state.sourceTitle = uniqueNames[0];
         state.outputBaseName = stripFileExt(uniqueNames[0]);
       } else {
-        const unit = hasImg && !hasPdf ? "张图片" : "个文件";
+        const unit = hasImg && !hasPdf && !hasDocx ? "张图片" : "个文件";
         state.sourceTitle = `${uniqueNames[0]} 等 ${uniqueNames.length} ${unit}`;
         state.outputBaseName = `${stripFileExt(uniqueNames[0])}等${n}页`;
       }
@@ -969,9 +1177,9 @@
       fileNameBadge.textContent = state.sourceTitle;
       pageCountBadge.textContent = `${n} 页原稿 → ${totalA4} 页竖向 A4`;
       uploadPdfLabel.textContent = "更换 PDF";
+      uploadWordLabel.textContent = "更换 Word";
       uploadImgLabel.textContent = "更换图片";
-      appendPdfBtn.classList.remove("hidden");
-      appendImgBtn.classList.remove("hidden");
+      appendGroup.classList.remove("hidden");
       exportBtn.disabled = false;
 
       const multi = n > 1;
@@ -986,10 +1194,13 @@
     async function loadFiles(fileList, { append = false } = {}) {
       if (state.isLoading) return;
       const rawFiles = Array.from(fileList || []);
-      const validFiles = rawFiles.filter((f) => isPdfFile(f) || isImageFile(f));
+      const legacyDocs = rawFiles.filter((f) => isLegacyDocFile(f));
+      const validFiles = rawFiles.filter((f) => isPdfFile(f) || isDocxFile(f) || isImageFile(f));
       if (!validFiles.length) {
-        if (rawFiles.length > 0) {
-          alert("仅支持 PDF 或常见图片格式（JPG、PNG、WebP、BMP、GIF）。");
+        if (legacyDocs.length > 0) {
+          alert("暂不支持旧版二进制 .doc 格式，请先在 Word 或 WPS 中另存为 .docx 或导出为 PDF 后再上传。");
+        } else if (rawFiles.length > 0) {
+          alert("仅支持 PDF、Word (.docx) 或常见图片格式（JPG、PNG、WebP、BMP、GIF）。");
         }
         return;
       }
@@ -1014,10 +1225,11 @@
 
       const addedPages = [];
       const addedPdfSources = [];
+      const queuedItems = [];
+      let anyDocxFormulaWarning = false;
 
       try {
-        // First pass: decode PDFs & images to count total pages for accurate progress
-        const queuedItems = [];
+        // First pass: decode PDFs, Word (.docx), and images to count total pages for accurate progress
         for (let fi = 0; fi < validFiles.length; fi++) {
           const file = validFiles[fi];
           if (isPdfFile(file)) {
@@ -1035,6 +1247,12 @@
             for (let pi = 0; pi < pdfJsDoc.numPages; pi++) {
               queuedItems.push({ sourceType: "pdf", pdfSource, srcPageIndex: pi });
             }
+          } else if (isDocxFile(file)) {
+            const { items, hasFormulaOrVector } = await renderDocxFileToPageItems(file, (msg) => {
+              loadingText.textContent = msg;
+            });
+            if (hasFormulaOrVector) anyDocxFormulaWarning = true;
+            queuedItems.push(...items);
           } else {
             loadingText.textContent = `正在读取图片：${file.name || "剪贴板图片"}...`;
             const arrayBuf = await file.arrayBuffer();
@@ -1044,7 +1262,9 @@
             const { imgEl, objectUrl } = await loadImageElement(file);
             queuedItems.push({
               sourceType: "image",
+              originKind: "image",
               fileName: file.name || `图片_${fi + 1}.png`,
+              label: file.name || `图片_${fi + 1}.png`,
               rawBytes,
               mimeType,
               exifOrientation,
@@ -1063,6 +1283,7 @@
             ? {
                 index: i,
                 sourceType: "pdf",
+                originKind: "pdf",
                 label: `${item.pdfSource.fileName} #${item.srcPageIndex + 1}`,
                 pdfSource: item.pdfSource,
                 srcPageIndex: item.srcPageIndex,
@@ -1079,7 +1300,8 @@
             : {
                 index: i,
                 sourceType: "image",
-                label: item.fileName,
+                originKind: item.originKind || "image",
+                label: item.label || item.fileName,
                 fileName: item.fileName,
                 rawBytes: item.rawBytes,
                 mimeType: item.mimeType,
@@ -1122,14 +1344,19 @@
         if (state.viewMode === "preview") {
           renderA4PreviewGrid();
         }
-        if (hadPages) {
+        if (anyDocxFormulaWarning) {
+          showNotice("提示：检测到 Word 包含公式/矢量对象，如发现局部显示差异，建议先在 Word/WPS 中「另存为 PDF」再上传。", true);
+        } else if (hadPages) {
           showNotice(`✓ 已追加 ${addedPages.length} 页（共 ${state.pages.length} 页原稿）`);
+        }
+        if (legacyDocs.length > 0) {
+          alert("已跳过旧版二进制 .doc 文件；如需转换，请先在 Word 或 WPS 中另存为 .docx 或 PDF。");
         }
       } catch (err) {
         console.error(err);
         // Clean up partially loaded resources on error
-        for (const p of addedPages) {
-          if (p.sourceType === "image" && p.objectUrl) URL.revokeObjectURL(p.objectUrl);
+        for (const item of queuedItems) {
+          if (item.sourceType === "image" && item.objectUrl) URL.revokeObjectURL(item.objectUrl);
         }
         for (const src of addedPdfSources) {
           if (src.pdfJsDoc && typeof src.pdfJsDoc.destroy === "function") {
@@ -1188,7 +1415,7 @@
 
         const meta = document.createElement("div");
         meta.className = "mt-1 flex items-center justify-between text-[12px] font-mono tabular-nums";
-        const tag = p.sourceType === "image" ? "图" : "";
+        const tag = p.originKind === "docx" ? "W" : p.sourceType === "image" ? "图" : "";
         const colBadge = p.cols === 1
           ? `<span class="text-[var(--primary)] font-sans">单页</span>`
           : p.cols === 2
@@ -1959,7 +2186,7 @@
         loadFiles(e.dataTransfer.files, { append: false });
       }
     });
-    [pdfInput, imageInput, anyFileInput].forEach((inp) => {
+    [pdfInput, wordInput, imageInput, anyFileInput].forEach((inp) => {
       inp.addEventListener("change", (e) => {
         if (e.target.files && e.target.files.length) {
           loadFiles(e.target.files, { append: false });
@@ -1967,7 +2194,7 @@
         inp.value = "";
       });
     });
-    [appendPdfInput, appendImageInput].forEach((inp) => {
+    [appendPdfInput, appendWordInput, appendImageInput].forEach((inp) => {
       inp.addEventListener("change", (e) => {
         if (e.target.files && e.target.files.length) {
           loadFiles(e.target.files, { append: true });
