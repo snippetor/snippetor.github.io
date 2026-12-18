@@ -601,12 +601,18 @@
         cleanStyle.textContent =
           ".a3docx-wrapper{background:#ffffff!important;padding:0!important;align-items:flex-start!important;}" +
           "section.a3docx{box-shadow:none!important;margin:0!important;background:#ffffff!important;color:#000000;}" +
-          "p.a3docx-num-done::before,p.a3docx-num-done:before{content:none!important;display:none!important;}";
+          "p.a3docx-num-done::before,p.a3docx-num-done:before{content:none!important;display:none!important;}" +
+          "section.a3docx article p{break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;}" +
+          ".a3docx-keep-group{break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;}";
         styleBox.appendChild(cleanStyle);
 
         // Materialize CSS counter() pseudo-elements into real DOM spans before modern-screenshot
         // because modern-screenshot strips counter(...) from ::before content.
         materializeDocxNumbering(bodyBox, styleBox);
+
+        // Keep each question stem together with its immediately following options/diagram paragraphs
+        // so CSS multi-column balancing never splits a question across two columns/pages.
+        preventDocxColumnSplits(bodyBox);
 
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
@@ -953,6 +959,62 @@
 
         p.insertBefore(span, p.firstChild);
         p.classList.add("a3docx-num-done");
+      }
+    }
+
+    function preventDocxColumnSplits(bodyBox) {
+      const optionRe = /^(?:[（\(][A-F][）\)]|[A-F]\s*[\.、．\)）])/i;
+      const stemNumRe = /^(?:\d+\s*[\.、．\)）]|[（\(]\d+[）\)]|[①-⑳])/;
+      const headingRe = /^[一二三四五六七八九十]+[、．\.]/;
+
+      const isQuestionStem = (el) => {
+        if (!el || el.tagName !== "P") return false;
+        const txt = (el.textContent || "").trim();
+        if (!txt || optionRe.test(txt)) return false;
+        return el.classList.contains("a3docx-num-done") || stemNumRe.test(txt);
+      };
+
+      const isOptionOrDiagram = (el) => {
+        if (!el || el.tagName !== "P" || isQuestionStem(el)) return false;
+        const txt = (el.textContent || "").trim();
+        if (txt && optionRe.test(txt)) return true;
+        if (el.querySelector("img, svg") && txt.length <= 40) return true;
+        return false;
+      };
+
+      const articles = Array.from(bodyBox.querySelectorAll("section.a3docx article"));
+      for (const art of articles) {
+        const cc = parseInt(getComputedStyle(art).columnCount, 10);
+        if (!(cc > 1)) continue;
+
+        const children = Array.from(art.children);
+        for (let i = 0; i < children.length; i++) {
+          const cur = children[i];
+          if (cur.tagName === "P") {
+            const txt = (cur.textContent || "").trim();
+            if (txt && headingRe.test(txt)) {
+              cur.style.breakAfter = "avoid";
+              cur.style.pageBreakAfter = "avoid";
+            }
+          }
+          if (!isQuestionStem(cur)) continue;
+
+          const group = [cur];
+          let j = i + 1;
+          while (j < children.length && group.length < 5 && isOptionOrDiagram(children[j])) {
+            group.push(children[j]);
+            j++;
+          }
+          if (group.length > 1) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "a3docx-keep-group";
+            art.insertBefore(wrapper, cur);
+            for (const node of group) {
+              wrapper.appendChild(node);
+            }
+            i = j - 1;
+          }
+        }
       }
     }
 
