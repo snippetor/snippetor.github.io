@@ -197,18 +197,25 @@
               <!-- Per-page mini toolbar -->
               <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border)] text-xs">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[var(--muted-foreground)]">本页操作:</span>
+                  <span class="text-[var(--muted-foreground)]">本页分栏:</span>
+                  <div id="pageColsGroup" class="inline-flex rounded-md bg-[var(--secondary)] p-0.5" role="group" aria-label="本页分栏数">
+                    <button type="button" data-cols="1" class="page-cols-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-all" title="不拆分，整页输出 1 页竖向 A4">单页</button>
+                    <button type="button" data-cols="2" class="page-cols-btn px-2 py-0.5 rounded font-medium bg-[var(--card)] text-[var(--foreground)] shadow-sm transition-all" title="拆分为 2 页竖向 A4（常规 A3）">二联</button>
+                    <button type="button" data-cols="3" class="page-cols-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-all" title="拆分为 3 页竖向 A4（三联试卷/答题卡）">三联</button>
+                    <button type="button" data-cols="4" class="page-cols-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-all" title="拆分为 4 页竖向 A4（四联大张）">四联</button>
+                  </div>
+                  <span class="text-[var(--border)] hidden sm:inline">|</span>
                   <button id="rotLeftBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="本页逆时针旋转 90°">↺ 逆转90°</button>
                   <button id="rotRightBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="本页顺时针旋转 90°">↻ 顺转90°</button>
                   <button id="autoDetectPageBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="重新智能识别本页内容区域与空白中缝">✨ 智能识别本页</button>
-                  <button id="resetCropPageBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="恢复为整页50%平分">↺ 居中平分</button>
+                  <button id="resetCropPageBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]" title="恢复为整页等分">↺ 居中平分</button>
                   <button id="moveLeftBtn" class="hidden px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] disabled:opacity-40" title="将本页往前移动一页">← 前移</button>
                   <button id="moveRightBtn" class="hidden px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] disabled:opacity-40" title="将本页往后移动一页">后移 →</button>
                   <button id="deletePageBtn" class="hidden px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] text-rose-500" title="删除当前页">删除本页</button>
                 </div>
                 <div class="flex items-center gap-2">
                   <span id="splitReadout" class="font-mono tabular-nums text-[var(--muted-foreground)]">中缝 50.0%</span>
-                  <button id="applyAllBtn" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] hover:opacity-90 font-medium" title="将本页的旋转角度、裁剪边距与中缝比例应用到所有页面">
+                  <button id="applyAllBtn" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] hover:opacity-90 font-medium" title="将本页的分栏数、旋转角度、裁剪边距与中缝比例应用到所有页面">
                     应用到全部页
                   </button>
                 </div>
@@ -562,7 +569,7 @@
     // 1) Detect disconnected scanner footer/corner watermark island (e.g. CamScanner strip)
     // 2) Trim outer whitespace
     // 3) Find cleanest vertical white gutter near center
-    function analyzeUprightCanvas(canvas, doTrim, doSmartGutter) {
+    function analyzeUprightCanvas(canvas, doTrim, doSmartGutter, cols = 2) {
       const W = canvas.width;
       const H = canvas.height;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -705,57 +712,90 @@
         }
       }
 
-      const cropL = x0 / W;
-      const cropR = x1 / W;
-      const cropT = y0 / H;
-      const cropB = y1 / H;
+      const crop = { l: x0 / W, t: y0 / H, r: x1 / W, b: y1 / H };
+      const splitRatios = findSplitRatiosInCrop(canvas, crop, cols, doSmartGutter, imgData);
+      return { crop, splitRatios };
+    }
 
-      let splitRatio = 0.5;
-      if (doSmartGutter) {
-        const rw = x1 - x0;
-        const rh = y1 - y0;
-        const s0 = Math.floor(rw * 0.40);
-        const s1 = Math.ceil(rw * 0.60);
-        // Ignore bottom 7% where centered A3 page numbers sit
-        const bodyY1 = y0 + Math.floor(rh * 0.93);
-        const bodyCol = new Float64Array(s1 - s0);
-        for (let y = y0; y < bodyY1; y++) {
-          const rowOff = y * W * 4;
-          for (let dx = 0; dx < s1 - s0; dx++) {
-            const x = x0 + s0 + dx;
-            const i = rowOff + x * 4;
-            const lum = 0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2];
-            if (lum < INK_THRESH) bodyCol[dx] += 1;
-          }
+    function makeEvenSplitRatios(cols) {
+      const c = Math.max(1, Math.round(cols || 2));
+      const out = [];
+      for (let k = 1; k < c; k++) out.push(k / c);
+      return out;
+    }
+
+    function autoDetectCols(widthPt, heightPt) {
+      const ar = widthPt / Math.max(1, heightPt);
+      if (ar >= 2.55) return 4;
+      if (ar >= 1.85) return 3;
+      return 2;
+    }
+
+    function findSplitRatiosInCrop(canvas, crop, cols = 2, doSmartGutter = true, cachedImgData = null) {
+      const c = Math.max(1, Math.round(cols || 2));
+      if (c <= 1) return [];
+      const even = makeEvenSplitRatios(c);
+      if (!doSmartGutter || !canvas) return even;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const x0 = Math.max(0, Math.min(W - 1, Math.round(crop.l * W)));
+      const x1 = Math.max(x0 + 1, Math.min(W, Math.round(crop.r * W)));
+      const y0 = Math.max(0, Math.min(H - 1, Math.round(crop.t * H)));
+      const y1 = Math.max(y0 + 1, Math.min(H, Math.round(crop.b * H)));
+      const rw = x1 - x0;
+      const rh = y1 - y0;
+      if (rw < c * 10 || rh < 10) return even;
+
+      const imgData = cachedImgData || canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+      const INK_THRESH = 160;
+      // Ignore bottom 7% where centered page numbers sit
+      const bodyY1 = y0 + Math.floor(rh * 0.93);
+      const bodyCol = new Float64Array(rw);
+      for (let y = y0; y < bodyY1; y++) {
+        const rowOff = y * W * 4;
+        for (let dx = 0; dx < rw; dx++) {
+          const i = rowOff + (x0 + dx) * 4;
+          const lum = 0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2];
+          if (lum < INK_THRESH) bodyCol[dx] += 1;
         }
+      }
 
-        // Smooth with ~1.2% width window to center inside widest white valley
-        const halfWin = Math.max(2, Math.round(rw * 0.006));
-        let bestIdx = Math.floor((s1 - s0) / 2);
+      const halfWin = Math.max(2, Math.round(rw * 0.006));
+      const smoothed = new Float64Array(rw);
+      for (let i = 0; i < rw; i++) {
+        let sum = 0, cnt = 0;
+        const a = Math.max(0, i - halfWin);
+        const b = Math.min(rw - 1, i + halfWin);
+        for (let j = a; j <= b; j++) {
+          sum += bodyCol[j];
+          cnt++;
+        }
+        smoothed[i] = sum / cnt;
+      }
+
+      const delta = Math.min(0.10, 0.30 / c);
+      const minGap = Math.min(0.10, 0.45 / c);
+      const ratios = [];
+      for (let k = 1; k < c; k++) {
+        const target = k / c;
+        const prevBound = k === 1 ? minGap : ratios[k - 2] + minGap;
+        const nextBound = 1 - (c - k) * minGap;
+        const s0 = Math.max(Math.floor(rw * prevBound), Math.floor(rw * (target - delta)));
+        const s1 = Math.min(Math.ceil(rw * nextBound), Math.ceil(rw * (target + delta)));
+        let bestIdx = Math.round(rw * target);
         let bestScore = Infinity;
-        for (let i = 0; i < bodyCol.length; i++) {
-          let sum = 0, cnt = 0;
-          const a = Math.max(0, i - halfWin);
-          const b = Math.min(bodyCol.length - 1, i + halfWin);
-          for (let j = a; j <= b; j++) {
-            sum += bodyCol[j];
-            cnt++;
-          }
-          const avg = sum / cnt;
-          const relCenter = Math.abs((s0 + i) / rw - 0.5);
-          const score = avg + relCenter * 3.0;
+        for (let i = s0; i < s1; i++) {
+          const relCenter = Math.abs(i / rw - target);
+          const score = smoothed[i] + relCenter * 3.0;
           if (score < bestScore) {
             bestScore = score;
             bestIdx = i;
           }
         }
-        splitRatio = (s0 + bestIdx) / rw;
+        ratios.push(Math.max(prevBound, Math.min(nextBound, bestIdx / rw)));
       }
-
-      return {
-        crop: { l: cropL, t: cropT, r: cropR, b: cropB },
-        splitRatio: Math.max(0.25, Math.min(0.75, splitRatio)),
-      };
+      return ratios;
     }
 
     // Render a single pdf.js page into an offscreen canvas with userRotCW applied
@@ -813,7 +853,7 @@
       return 270;
     }
 
-    async function analyzePage(pState, keepManualRotation = false) {
+    async function analyzePage(pState, keepManualRotation = false, keepManualCols = true) {
       let canvas, widthPt, heightPt;
       if (pState.sourceType === "pdf") {
         const pdfPage = await pState.pdfSource.pdfJsDoc.getPage(pState.srcPageIndex + 1);
@@ -836,6 +876,11 @@
       pState.rotWidthPt = widthPt;
       pState.rotHeightPt = heightPt;
 
+      if (!keepManualCols || !pState.colsManual) {
+        pState.cols = autoDetectCols(widthPt, heightPt);
+        pState.colsManual = false;
+      }
+
       // Thumbnail
       const thumb = document.createElement("canvas");
       const tw = 112;
@@ -845,9 +890,9 @@
       thumb.getContext("2d").drawImage(canvas, 0, 0, tw, th);
       pState.thumbCanvas = thumb;
 
-      const analysis = analyzeUprightCanvas(canvas, state.autoTrim, state.smartGutter);
+      const analysis = analyzeUprightCanvas(canvas, state.autoTrim, state.smartGutter, pState.cols);
       pState.crop = analysis.crop;
-      pState.splitRatio = analysis.splitRatio;
+      pState.splitRatios = analysis.splitRatios;
     }
 
     function cleanupAllSources() {
@@ -872,6 +917,18 @@
       });
     }
 
+    function updatePageColsButtons() {
+      const p = state.pages[state.currentPage];
+      const activeCols = p ? p.cols : 2;
+      document.querySelectorAll(".page-cols-btn").forEach((btn) => {
+        const c = parseInt(btn.dataset.cols, 10);
+        const active = c === activeCols;
+        btn.className = active
+          ? "page-cols-btn px-2 py-0.5 rounded font-medium bg-[var(--card)] text-[var(--foreground)] shadow-sm transition-all"
+          : "page-cols-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-all";
+      });
+    }
+
     function updateHeaderSummary() {
       const n = state.pages.length;
       if (n === 0) {
@@ -888,7 +945,9 @@
       const uniqueNames = [];
       const seen = new Set();
       let hasPdf = false, hasImg = false;
+      let totalA4 = 0;
       for (const p of state.pages) {
+        totalA4 += p.cols || 2;
         const fname = p.sourceType === "pdf" ? p.pdfSource.fileName : p.fileName;
         if (p.sourceType === "pdf") hasPdf = true;
         else hasImg = true;
@@ -908,7 +967,7 @@
       }
 
       fileNameBadge.textContent = state.sourceTitle;
-      pageCountBadge.textContent = `${n} 页 A3 → ${n * 2} 页竖向 A4`;
+      pageCountBadge.textContent = `${n} 页原稿 → ${totalA4} 页竖向 A4`;
       uploadPdfLabel.textContent = "更换 PDF";
       uploadImgLabel.textContent = "更换图片";
       appendPdfBtn.classList.remove("hidden");
@@ -921,6 +980,7 @@
       deletePageBtn.classList.toggle("hidden", !multi);
       moveLeftBtn.disabled = state.currentPage <= 0;
       moveRightBtn.disabled = state.currentPage >= n - 1;
+      updatePageColsButtons();
     }
 
     async function loadFiles(fileList, { append = false } = {}) {
@@ -1010,7 +1070,9 @@
                 rotWidthPt: 842,
                 rotHeightPt: 595,
                 crop: { l: 0, t: 0, r: 1, b: 1 },
-                splitRatio: 0.5,
+                cols: 2,
+                colsManual: false,
+                splitRatios: [0.5],
                 previewCanvas: null,
                 thumbCanvas: null,
               }
@@ -1028,11 +1090,13 @@
                 rotWidthPt: 842,
                 rotHeightPt: 595,
                 crop: { l: 0, t: 0, r: 1, b: 1 },
-                splitRatio: 0.5,
+                cols: 2,
+                colsManual: false,
+                splitRatios: [0.5],
                 previewCanvas: null,
                 thumbCanvas: null,
               };
-          await analyzePage(pState, false);
+          await analyzePage(pState, false, false);
           addedPages.push(pState);
         }
 
@@ -1059,7 +1123,7 @@
           renderA4PreviewGrid();
         }
         if (hadPages) {
-          showNotice(`✓ 已追加 ${addedPages.length} 页（共 ${state.pages.length} 页 A3）`);
+          showNotice(`✓ 已追加 ${addedPages.length} 页（共 ${state.pages.length} 页原稿）`);
         }
       } catch (err) {
         console.error(err);
@@ -1110,20 +1174,27 @@
         img.className = "max-w-full max-h-full object-contain";
         const ictx = img.getContext("2d");
         ictx.drawImage(p.thumbCanvas, 0, 0);
-        // Draw mini split line on thumb
-        const gx = (p.crop.l + (p.crop.r - p.crop.l) * p.splitRatio) * img.width;
+        // Draw mini split lines on thumb
         ictx.strokeStyle = "#f43f5e";
         ictx.lineWidth = 1.5;
-        ictx.beginPath();
-        ictx.moveTo(gx, p.crop.t * img.height);
-        ictx.lineTo(gx, p.crop.b * img.height);
-        ictx.stroke();
+        for (const r of p.splitRatios) {
+          const gx = (p.crop.l + (p.crop.r - p.crop.l) * r) * img.width;
+          ictx.beginPath();
+          ictx.moveTo(gx, p.crop.t * img.height);
+          ictx.lineTo(gx, p.crop.b * img.height);
+          ictx.stroke();
+        }
         wrap.appendChild(img);
 
         const meta = document.createElement("div");
         meta.className = "mt-1 flex items-center justify-between text-[12px] font-mono tabular-nums";
         const tag = p.sourceType === "image" ? "图" : "";
-        meta.innerHTML = `<span>P${idx + 1}${tag ? `<span class="ml-1 text-[10px] text-[var(--muted-foreground)]">${tag}</span>` : ""}</span><span class="text-[var(--muted-foreground)]">${(p.splitRatio * 100).toFixed(0)}%</span>`;
+        const colBadge = p.cols === 1
+          ? `<span class="text-[var(--primary)] font-sans">单页</span>`
+          : p.cols === 2
+            ? `<span class="text-[var(--muted-foreground)]">${(p.splitRatios[0] * 100).toFixed(0)}%</span>`
+            : `<span class="text-[var(--primary)] font-sans">${p.cols}联</span>`;
+        meta.innerHTML = `<span>P${idx + 1}${tag ? `<span class="ml-1 text-[10px] text-[var(--muted-foreground)]">${tag}</span>` : ""}</span>${colBadge}`;
 
         btn.appendChild(wrap);
         btn.appendChild(meta);
@@ -1135,45 +1206,70 @@
       nextPageBtn.disabled = state.currentPage >= state.pages.length - 1;
       moveLeftBtn.disabled = state.currentPage <= 0;
       moveRightBtn.disabled = state.currentPage >= state.pages.length - 1;
+      updatePageColsButtons();
     }
 
-    function getOrderedHalvesMeta() {
-      const halves = [];
-      state.pages.forEach((p, idx) => {
-        halves.push({ pageIndex: idx, side: "L" });
-        halves.push({ pageIndex: idx, side: "R" });
-      });
+    function getColShortName(colIndex, cols) {
+      if (cols <= 1) return "整页";
+      if (cols === 2) return colIndex === 0 ? "左半页" : "右半页";
+      if (cols === 3) return ["左栏", "中栏", "右栏"][colIndex] || `第 ${colIndex + 1} 栏`;
+      return `第 ${colIndex + 1} 栏`;
+    }
 
-      if (state.order === "lr") return halves;
-      if (state.order === "rl") {
-        const out = [];
-        for (let i = 0; i < halves.length; i += 2) {
-          out.push(halves[i + 1], halves[i]);
-        }
-        return out;
-      }
+    function getSliceNormFor(pState, colIndex) {
+      const cols = Math.max(1, pState.cols || 2);
+      const bounds = [0, ...(pState.splitRatios || []), 1];
+      const cw = pState.crop.r - pState.crop.l;
+      const ovFrac = (state.overlapMm * MM_TO_PT) / Math.max(1, pState.rotWidthPt);
+      const rawL = pState.crop.l + cw * bounds[colIndex];
+      const rawR = pState.crop.l + cw * bounds[colIndex + 1];
+      return {
+        l: colIndex === 0 ? pState.crop.l : Math.max(pState.crop.l, rawL - ovFrac),
+        r: colIndex === cols - 1 ? pState.crop.r : Math.min(pState.crop.r, rawR + ovFrac),
+        t: pState.crop.t,
+        b: pState.crop.b,
+      };
+    }
+
+    function getOrderedSlicesMeta() {
       if (state.order === "booklet") {
-        const n = state.pages.length;
-        const front = [], back = [];
-        for (let i = 0; i < n; i++) {
-          const left = halves[2 * i];
-          const right = halves[2 * i + 1];
-          if (i % 2 === 0) {
-            front.push(right);
-            back.push(left);
-          } else {
-            front.push(left);
-            back.push(right);
+        const allTwoCols = state.pages.length > 0 && state.pages.every((p) => (p.cols || 2) === 2);
+        if (allTwoCols) {
+          const front = [], back = [];
+          for (let i = 0; i < state.pages.length; i++) {
+            const left = { pageIndex: i, colIndex: 0, cols: 2 };
+            const right = { pageIndex: i, colIndex: 1, cols: 2 };
+            if (i % 2 === 0) {
+              front.push(right);
+              back.push(left);
+            } else {
+              front.push(left);
+              back.push(right);
+            }
+          }
+          return front.concat(back.reverse());
+        }
+      }
+
+      const out = [];
+      state.pages.forEach((p, idx) => {
+        const cols = Math.max(1, p.cols || 2);
+        if (state.order === "rl") {
+          for (let c = cols - 1; c >= 0; c--) {
+            out.push({ pageIndex: idx, colIndex: c, cols });
+          }
+        } else {
+          for (let c = 0; c < cols; c++) {
+            out.push({ pageIndex: idx, colIndex: c, cols });
           }
         }
-        return front.concat(back.reverse());
-      }
-      return halves;
+      });
+      return out;
     }
 
-    function getOutputA4IndexFor(pageIndex, side) {
-      const ordered = getOrderedHalvesMeta();
-      const pos = ordered.findIndex((h) => h.pageIndex === pageIndex && h.side === side);
+    function getOutputA4IndexFor(pageIndex, colIndex) {
+      const ordered = getOrderedSlicesMeta();
+      const pos = ordered.findIndex((h) => h.pageIndex === pageIndex && h.colIndex === colIndex);
       return pos + 1;
     }
 
@@ -1216,7 +1312,9 @@
       const x1 = pad + p.crop.r * dispW;
       const y0 = pad + p.crop.t * dispH;
       const y1 = pad + p.crop.b * dispH;
-      const gx = x0 + (x1 - x0) * p.splitRatio;
+      const cols = Math.max(1, p.cols || 2);
+      const bounds = [0, ...(p.splitRatios || []), 1];
+      const xs = bounds.map((r) => x0 + (x1 - x0) * r);
 
       // Dim cropped-out outer margins
       ctx.fillStyle = "rgba(15, 23, 42, 0.36)";
@@ -1225,12 +1323,15 @@
       ctx.fillRect(pad, y0, x0 - pad, y1 - y0); // left
       ctx.fillRect(x1, y0, pad + dispW - x1, y1 - y0); // right
 
-      // Overlap band (if overlapMm > 0)
+      // Overlap bands (if overlapMm > 0)
       const overlapFrac = (state.overlapMm * MM_TO_PT) / p.rotWidthPt;
-      if (overlapFrac > 0) {
+      if (overlapFrac > 0 && p.splitRatios.length > 0) {
         const ovPx = overlapFrac * dispW;
         ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
-        ctx.fillRect(Math.max(x0, gx - ovPx), y0, Math.min(x1, gx + ovPx) - Math.max(x0, gx - ovPx), y1 - y0);
+        for (let k = 0; k < p.splitRatios.length; k++) {
+          const gx = xs[k + 1];
+          ctx.fillRect(Math.max(x0, gx - ovPx), y0, Math.min(x1, gx + ovPx) - Math.max(x0, gx - ovPx), y1 - y0);
+        }
       }
 
       // Crop rectangle border (sky blue dashed)
@@ -1260,42 +1361,41 @@
       drawEdgeHandle((x0 + x1) / 2, y0, false);
       drawEdgeHandle((x0 + x1) / 2, y1, false);
 
-      // Center Gutter Line (rose red)
-      ctx.save();
-      ctx.strokeStyle = "#f43f5e";
-      ctx.lineWidth = 2.25;
-      ctx.setLineDash([7, 4]);
-      ctx.beginPath();
-      ctx.moveTo(gx, y0);
-      ctx.lineTo(gx, y1);
-      ctx.stroke();
-      ctx.restore();
-
-      // Gutter Drag Handle Pill
-      ctx.save();
+      // Gutter Lines & Drag Handle Pills (rose red)
       const handleY = y0 + (y1 - y0) * 0.5;
-      ctx.fillStyle = "#f43f5e";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(gx - 13, handleY - 16, 26, 32, 8);
-      ctx.fill();
-      ctx.stroke();
-      // Left/right arrows inside pill
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("↔", gx, handleY);
-      ctx.restore();
+      for (let k = 0; k < p.splitRatios.length; k++) {
+        const gx = xs[k + 1];
+        ctx.save();
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2.25;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        ctx.moveTo(gx, y0);
+        ctx.lineTo(gx, y1);
+        ctx.stroke();
+        ctx.restore();
 
-      // Page half badges
-      const leftA4Num = getOutputA4IndexFor(p.index, "L");
-      const rightA4Num = getOutputA4IndexFor(p.index, "R");
+        ctx.save();
+        ctx.fillStyle = "#f43f5e";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(gx - 13, handleY - 16, 26, 32, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("↔", gx, handleY);
+        ctx.restore();
+      }
+
+      // Column badges
       const drawBadge = (cx, cy, text) => {
         ctx.save();
         ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
-        const tw = ctx.measureText(text).width + 16;
+        const tw = ctx.measureText(text).width + 14;
         ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
         ctx.beginPath();
         ctx.roundRect(cx - tw / 2, cy, tw, 24, 6);
@@ -1306,17 +1406,33 @@
         ctx.fillText(text, cx, cy + 12);
         ctx.restore();
       };
-      drawBadge((x0 + gx) / 2, y0 + 10, `左半页 → A4 第 ${leftA4Num} 页`);
-      drawBadge((gx + x1) / 2, y0 + 10, `右半页 → A4 第 ${rightA4Num} 页`);
+      for (let c = 0; c < cols; c++) {
+        const segW = xs[c + 1] - xs[c];
+        const cx = (xs[c] + xs[c + 1]) / 2;
+        const outNum = getOutputA4IndexFor(p.index, c);
+        const shortName = getColShortName(c, cols);
+        const label = segW < 145
+          ? `${shortName}→A4#${outNum}`
+          : `${shortName} → A4 第 ${outNum} 页`;
+        drawBadge(cx, y0 + 10, label);
+      }
 
       // Update text readouts
-      splitReadout.textContent = `中缝 ${(p.splitRatio * 100).toFixed(1)}% · 旋转 ${p.userRotCW}°`;
+      if (cols === 1) {
+        splitReadout.textContent = `单页不拆分 · 旋转 ${p.userRotCW}°`;
+      } else if (cols === 2) {
+        splitReadout.textContent = `中缝 ${(p.splitRatios[0] * 100).toFixed(1)}% · 旋转 ${p.userRotCW}°`;
+      } else {
+        const pcts = p.splitRatios.map((r) => `${(r * 100).toFixed(0)}%`).join(" / ");
+        splitReadout.textContent = `${cols}联 (${pcts}) · 旋转 ${p.userRotCW}°`;
+      }
       const contentWmm = ((p.crop.r - p.crop.l) * p.rotWidthPt / MM_TO_PT).toFixed(0);
       const contentHmm = ((p.crop.b - p.crop.t) * p.rotHeightPt / MM_TO_PT).toFixed(0);
       pageDimsReadout.textContent = `内容区 ≈ ${contentWmm} × ${contentHmm} mm`;
+      updatePageColsButtons();
     }
 
-    // Canvas Pointer Dragging for Gutter & Crop Edges
+    // Canvas Pointer Dragging for Gutters & Crop Edges
     function getCanvasCoords(e) {
       const rect = editorCanvas.getBoundingClientRect();
       return {
@@ -1333,10 +1449,21 @@
       const x1 = offX + p.crop.r * dispW;
       const y0 = offY + p.crop.t * dispH;
       const y1 = offY + p.crop.b * dispH;
-      const gx = x0 + (x1 - x0) * p.splitRatio;
 
       const tol = 14;
-      if (Math.abs(mx - gx) <= tol && my >= y0 - 8 && my <= y1 + 8) return "gutter";
+      if (my >= y0 - 8 && my <= y1 + 8 && p.splitRatios && p.splitRatios.length) {
+        let bestK = -1;
+        let bestDist = tol + 1;
+        for (let k = 0; k < p.splitRatios.length; k++) {
+          const gx = x0 + (x1 - x0) * p.splitRatios[k];
+          const d = Math.abs(mx - gx);
+          if (d <= tol && d < bestDist) {
+            bestDist = d;
+            bestK = k;
+          }
+        }
+        if (bestK !== -1) return `gutter:${bestK}`;
+      }
       if (Math.abs(mx - x0) <= tol && my >= y0 && my <= y1) return "left";
       if (Math.abs(mx - x1) <= tol && my >= y0 && my <= y1) return "right";
       if (Math.abs(my - y0) <= tol && mx >= x0 && mx <= x1) return "top";
@@ -1362,7 +1489,7 @@
       if (!state.dragTarget) {
         const hit = hitTestHandle(x, y);
         editorCanvas.style.cursor =
-          hit === "gutter" || hit === "left" || hit === "right" ? "ew-resize" :
+          (hit && hit.startsWith("gutter:")) || hit === "left" || hit === "right" ? "ew-resize" :
           hit === "top" || hit === "bottom" ? "ns-resize" : "default";
         return;
       }
@@ -1370,9 +1497,13 @@
       const fx = Math.max(0, Math.min(1, (x - offX) / dispW));
       const fy = Math.max(0, Math.min(1, (y - offY) / dispH));
 
-      if (state.dragTarget === "gutter") {
+      if (state.dragTarget.startsWith("gutter:")) {
+        const k = parseInt(state.dragTarget.slice(7), 10);
         const ratio = (fx - p.crop.l) / Math.max(0.05, p.crop.r - p.crop.l);
-        p.splitRatio = Math.max(0.2, Math.min(0.8, ratio));
+        const minSeg = Math.min(0.12, 0.5 / Math.max(2, p.cols || 2));
+        const minR = k === 0 ? minSeg : p.splitRatios[k - 1] + minSeg;
+        const maxR = k === p.splitRatios.length - 1 ? 1 - minSeg : p.splitRatios[k + 1] - minSeg;
+        p.splitRatios[k] = Math.max(minR, Math.min(maxR, ratio));
       } else if (state.dragTarget === "left") {
         p.crop.l = Math.min(fx, p.crop.r - 0.25);
       } else if (state.dragTarget === "right") {
@@ -1395,7 +1526,7 @@
     // Live Portrait A4 Preview Renderer
     function renderA4PreviewGrid() {
       a4PreviewGrid.innerHTML = "";
-      const ordered = getOrderedHalvesMeta();
+      const ordered = getOrderedSlicesMeta();
       previewSummary.textContent = `共 ${ordered.length} 页竖向 A4（留白 ${state.marginMm} mm）`;
 
       const total = ordered.length;
@@ -1418,17 +1549,11 @@
         // Compute source slice on p.previewCanvas
         const src = p.previewCanvas;
         const sw = src.width, sh = src.height;
-        const cx0 = p.crop.l * sw;
-        const cx1 = p.crop.r * sw;
-        const cy0 = p.crop.t * sh;
-        const cy1 = p.crop.b * sh;
-        const gx = cx0 + (cx1 - cx0) * p.splitRatio;
-        const ovPx = ((state.overlapMm * MM_TO_PT) / p.rotWidthPt) * sw;
-
-        const sx = item.side === "L" ? cx0 : Math.max(cx0, gx - ovPx);
-        const sxEnd = item.side === "L" ? Math.min(cx1, gx + ovPx) : cx1;
-        const sliceW = Math.max(1, sxEnd - sx);
-        const sliceH = Math.max(1, cy1 - cy0);
+        const sliceNorm = getSliceNormFor(p, item.colIndex);
+        const sx = sliceNorm.l * sw;
+        const cy0 = sliceNorm.t * sh;
+        const sliceW = Math.max(1, (sliceNorm.r - sliceNorm.l) * sw);
+        const sliceH = Math.max(1, (sliceNorm.b - sliceNorm.t) * sh);
 
         const mPx = (state.marginMm * MM_TO_PT / A4_W) * cw;
         const botExtra = state.pageNumbers ? 12 : 0;
@@ -1451,7 +1576,7 @@
 
         const cap = document.createElement("div");
         cap.className = "flex items-center justify-between text-xs text-[var(--muted-foreground)]";
-        cap.innerHTML = `<span class="font-medium text-[var(--foreground)]">A4 第 ${outIdx + 1} 页</span><span>源自 P${item.pageIndex + 1} ${item.side === "L" ? "左半页" : "右半页"}</span>`;
+        cap.innerHTML = `<span class="font-medium text-[var(--foreground)]">A4 第 ${outIdx + 1} 页</span><span>源自 P${item.pageIndex + 1} ${getColShortName(item.colIndex, item.cols)}</span>`;
 
         card.appendChild(canvas);
         card.appendChild(cap);
@@ -1576,7 +1701,7 @@
           clip,
           endPath,
         } = window.PDFLib;
-        const ordered = getOrderedHalvesMeta();
+        const ordered = getOrderedSlicesMeta();
         const total = ordered.length;
         const marginPt = state.marginMm * MM_TO_PT;
         const bottomExtra = state.pageNumbers ? 12 : 0;
@@ -1597,17 +1722,9 @@
             exportProgressBar.style.width = `${pct}%`;
             await new Promise((r) => setTimeout(r, 0));
 
-            const { pageIndex, side } = ordered[i];
+            const { pageIndex, colIndex } = ordered[i];
             const pState = state.pages[pageIndex];
-
-            const ovFrac = (state.overlapMm * MM_TO_PT) / pState.rotWidthPt;
-            const gx = pState.crop.l + (pState.crop.r - pState.crop.l) * pState.splitRatio;
-            const sliceNorm = {
-              l: side === "L" ? pState.crop.l : Math.max(pState.crop.l, gx - ovFrac),
-              r: side === "L" ? Math.min(pState.crop.r, gx + ovFrac) : pState.crop.r,
-              t: pState.crop.t,
-              b: pState.crop.b,
-            };
+            const sliceNorm = getSliceNormFor(pState, colIndex);
 
             const a4Page = outDoc.addPage([A4_W, A4_H]);
 
@@ -1730,7 +1847,7 @@
             exportProgressBar.style.width = `${pct}%`;
             await new Promise((r) => setTimeout(r, 0));
 
-            const { pageIndex, side } = ordered[i];
+            const { pageIndex, colIndex } = ordered[i];
             const pState = state.pages[pageIndex];
             let hiCanvas = hiResCache.get(pageIndex);
             if (!hiCanvas) {
@@ -1749,15 +1866,11 @@
             }
 
             const sw = hiCanvas.width, sh = hiCanvas.height;
-            const cx0 = Math.round(pState.crop.l * sw);
-            const cx1 = Math.round(pState.crop.r * sw);
-            const cy0 = Math.round(pState.crop.t * sh);
-            const cy1 = Math.round(pState.crop.b * sh);
-            const gx = cx0 + Math.round((cx1 - cx0) * pState.splitRatio);
-            const ovPx = Math.round(((state.overlapMm * MM_TO_PT) / pState.rotWidthPt) * sw);
-
-            const sx = side === "L" ? cx0 : Math.max(cx0, gx - ovPx);
-            const sxEnd = side === "L" ? Math.min(cx1, gx + ovPx) : cx1;
+            const sliceNorm = getSliceNormFor(pState, colIndex);
+            const sx = Math.round(sliceNorm.l * sw);
+            const sxEnd = Math.round(sliceNorm.r * sw);
+            const cy0 = Math.round(sliceNorm.t * sh);
+            const cy1 = Math.round(sliceNorm.b * sh);
             const sliceW = Math.max(1, sxEnd - sx);
             const sliceH = Math.max(1, cy1 - cy0);
 
@@ -1937,11 +2050,28 @@
       if (state.viewMode === "preview") renderA4PreviewGrid();
     });
 
+    document.querySelectorAll(".page-cols-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = state.pages[state.currentPage];
+        if (!p) return;
+        const newCols = parseInt(btn.dataset.cols, 10);
+        if (!newCols || newCols === p.cols) return;
+        p.cols = newCols;
+        p.colsManual = true;
+        p.splitRatios = findSplitRatiosInCrop(p.previewCanvas, p.crop, p.cols, state.smartGutter);
+        updateHeaderSummary();
+        renderThumbStrip();
+        renderEditorCanvas();
+        if (state.viewMode === "preview") renderA4PreviewGrid();
+      });
+    });
+
     $("rotLeftBtn").addEventListener("click", async () => {
       const p = state.pages[state.currentPage];
       if (!p) return;
       p.userRotCW = (p.userRotCW + 270) % 360;
-      await analyzePage(p, true);
+      await analyzePage(p, true, true);
+      updateHeaderSummary();
       renderThumbStrip();
       renderEditorCanvas();
     });
@@ -1950,7 +2080,8 @@
       const p = state.pages[state.currentPage];
       if (!p) return;
       p.userRotCW = (p.userRotCW + 90) % 360;
-      await analyzePage(p, true);
+      await analyzePage(p, true, true);
+      updateHeaderSummary();
       renderThumbStrip();
       renderEditorCanvas();
     });
@@ -1958,9 +2089,9 @@
     $("autoDetectPageBtn").addEventListener("click", async () => {
       const p = state.pages[state.currentPage];
       if (!p) return;
-      const analysis = analyzeUprightCanvas(p.previewCanvas, true, true);
+      const analysis = analyzeUprightCanvas(p.previewCanvas, true, true, p.cols);
       p.crop = analysis.crop;
-      p.splitRatio = analysis.splitRatio;
+      p.splitRatios = analysis.splitRatios;
       renderThumbStrip();
       renderEditorCanvas();
     });
@@ -1969,7 +2100,7 @@
       const p = state.pages[state.currentPage];
       if (!p) return;
       p.crop = { l: 0, t: 0, r: 1, b: 1 };
-      p.splitRatio = 0.5;
+      p.splitRatios = makeEvenSplitRatios(p.cols);
       renderThumbStrip();
       renderEditorCanvas();
     });
@@ -1981,30 +2112,36 @@
         if (p.index === cur.index) continue;
         if (p.userRotCW !== cur.userRotCW) {
           p.userRotCW = cur.userRotCW;
-          await analyzePage(p, true);
+          await analyzePage(p, true, true);
         }
+        p.cols = cur.cols;
+        p.colsManual = true;
         p.crop = { ...cur.crop };
-        p.splitRatio = cur.splitRatio;
+        p.splitRatios = [...cur.splitRatios];
       }
+      updateHeaderSummary();
       renderThumbStrip();
       renderEditorCanvas();
-      showNotice("已将当前页裁剪与中缝设置应用到全部页面");
+      if (state.viewMode === "preview") renderA4PreviewGrid();
+      showNotice("已将当前页分栏、裁剪与中缝设置应用到全部页面");
     });
 
-    async function reanalyzeAll(resetRot) {
+    async function reanalyzeAll(resetRot, resetCols = false) {
       if (!state.pages.length) return;
       for (const p of state.pages) {
-        await analyzePage(p, !resetRot);
+        if (resetCols) p.colsManual = false;
+        await analyzePage(p, !resetRot, !resetCols);
       }
+      updateHeaderSummary();
       renderThumbStrip();
       renderEditorCanvas();
       if (state.viewMode === "preview") renderA4PreviewGrid();
     }
 
-    $("reanalyzeAllBtn").addEventListener("click", () => reanalyzeAll(true));
+    $("reanalyzeAllBtn").addEventListener("click", () => reanalyzeAll(true, true));
     globalRotateSelect.addEventListener("change", () => {
       state.globalRotate = globalRotateSelect.value;
-      reanalyzeAll(true);
+      reanalyzeAll(true, false);
     });
     orderSelect.addEventListener("change", () => {
       state.order = orderSelect.value;
