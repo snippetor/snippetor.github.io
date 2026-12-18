@@ -71,17 +71,30 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <label for="fileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/></svg>
-          <span id="uploadBtnLabel">选择 PDF / 图片</span>
+        <label for="pdfInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span id="uploadPdfLabel">选择 PDF</span>
         </label>
-        <input id="fileInput" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/bmp,image/gif,.jpg,.jpeg,.png,.webp,.bmp,.gif" multiple class="hidden" />
+        <input id="pdfInput" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
 
-        <label id="appendBtn" for="appendInput" class="hidden cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors" title="继续追加更多图片或 PDF 页面">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>追加页面</span>
+        <label for="imageInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span id="uploadImgLabel">选择图片</span>
         </label>
-        <input id="appendInput" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/bmp,image/gif,.jpg,.jpeg,.png,.webp,.bmp,.gif" multiple class="hidden" />
+        <input id="imageInput" type="file" accept="image/*" multiple class="hidden" />
+        <input id="anyFileInput" type="file" multiple class="hidden" />
+
+        <label id="appendPdfBtn" for="appendPdfInput" class="hidden cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors" title="继续追加更多 PDF 页面">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>追加 PDF</span>
+        </label>
+        <input id="appendPdfInput" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
+
+        <label id="appendImgBtn" for="appendImageInput" class="hidden cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors" title="继续追加更多图片">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>追加图片</span>
+        </label>
+        <input id="appendImageInput" type="file" accept="image/*" multiple class="hidden" />
 
         <button id="exportBtn" disabled class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shadow-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 transition-opacity">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
@@ -100,10 +113,20 @@
           </svg>
         </div>
         <div class="space-y-1">
-          <p class="text-sm sm:text-base font-medium">拖拽 A3 试卷 PDF 或图片到此处，或点击选择文件</p>
+          <p class="text-sm sm:text-base font-medium">选择或拖拽 A3 试卷 PDF / 图片到此处</p>
           <p class="text-xs text-[var(--muted-foreground)]">
             支持 PDF、JPG、PNG、WebP 等格式（可多选或 Ctrl+V 直接粘贴截图）· 兼容扫描全能王/WPS 扫描件与手机拍图 · 纯本地处理不上传服务器
           </p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3 pt-1">
+          <label for="pdfInput" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-medium shadow-sm hover:opacity-95 transition-opacity">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span>选择 PDF 文件</span>
+          </label>
+          <label for="imageInput" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs sm:text-sm font-medium transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>选择 / 拍摄图片</span>
+          </label>
         </div>
         <div class="flex flex-wrap justify-center gap-2 pt-2 text-xs text-[var(--muted-foreground)]">
           <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)]">支持 PDF 与多图批量</span>
@@ -369,9 +392,13 @@
 
     // DOM refs
     const $ = (id) => document.getElementById(id);
-    const fileInput = $("fileInput");
-    const appendInput = $("appendInput");
-    const appendBtn = $("appendBtn");
+    const pdfInput = $("pdfInput");
+    const imageInput = $("imageInput");
+    const anyFileInput = $("anyFileInput");
+    const appendPdfInput = $("appendPdfInput");
+    const appendImageInput = $("appendImageInput");
+    const appendPdfBtn = $("appendPdfBtn");
+    const appendImgBtn = $("appendImgBtn");
     const dropZone = $("dropZone");
     const emptyState = $("emptyState");
     const loadingState = $("loadingState");
@@ -380,7 +407,8 @@
     const workspace = $("workspace");
     const fileNameBadge = $("fileNameBadge");
     const pageCountBadge = $("pageCountBadge");
-    const uploadBtnLabel = $("uploadBtnLabel");
+    const uploadPdfLabel = $("uploadPdfLabel");
+    const uploadImgLabel = $("uploadImgLabel");
     const exportBtn = $("exportBtn");
     const exportBtnSide = $("exportBtnSide");
     const thumbStrip = $("thumbStrip");
@@ -432,8 +460,8 @@
     }
 
     function isImageFile(file) {
-      if (file.type && /^image\/(jpeg|png|webp|bmp|gif)$/i.test(file.type)) return true;
-      return /\.(jpe?g|png|webp|bmp|gif)$/i.test(file.name || "");
+      if (file.type && /^image\//i.test(file.type)) return true;
+      return /\.(jpe?g|png|webp|bmp|gif|avif|heic|heif)$/i.test(file.name || "");
     }
 
     function inferImageMime(file) {
@@ -849,8 +877,10 @@
       if (n === 0) {
         workspace.classList.add("hidden");
         emptyState.classList.remove("hidden");
-        appendBtn.classList.add("hidden");
-        uploadBtnLabel.textContent = "选择 PDF / 图片";
+        appendPdfBtn.classList.add("hidden");
+        appendImgBtn.classList.add("hidden");
+        uploadPdfLabel.textContent = "选择 PDF";
+        uploadImgLabel.textContent = "选择图片";
         exportBtn.disabled = true;
         return;
       }
@@ -879,8 +909,10 @@
 
       fileNameBadge.textContent = state.sourceTitle;
       pageCountBadge.textContent = `${n} 页 A3 → ${n * 2} 页竖向 A4`;
-      uploadBtnLabel.textContent = "更换文件";
-      appendBtn.classList.remove("hidden");
+      uploadPdfLabel.textContent = "更换 PDF";
+      uploadImgLabel.textContent = "更换图片";
+      appendPdfBtn.classList.remove("hidden");
+      appendImgBtn.classList.remove("hidden");
       exportBtn.disabled = false;
 
       const multi = n > 1;
@@ -1796,7 +1828,10 @@
     }
 
     // Event bindings
-    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("click", (e) => {
+      if (e.target && e.target.closest("label, button, input")) return;
+      anyFileInput.click();
+    });
     dropZone.addEventListener("dragover", (e) => {
       e.preventDefault();
       dropZone.classList.add("border-[var(--primary)]");
@@ -1811,17 +1846,21 @@
         loadFiles(e.dataTransfer.files, { append: false });
       }
     });
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files.length) {
-        loadFiles(e.target.files, { append: false });
-      }
-      fileInput.value = "";
+    [pdfInput, imageInput, anyFileInput].forEach((inp) => {
+      inp.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length) {
+          loadFiles(e.target.files, { append: false });
+        }
+        inp.value = "";
+      });
     });
-    appendInput.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files.length) {
-        loadFiles(e.target.files, { append: true });
-      }
-      appendInput.value = "";
+    [appendPdfInput, appendImageInput].forEach((inp) => {
+      inp.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length) {
+          loadFiles(e.target.files, { append: true });
+        }
+        inp.value = "";
+      });
     });
     window.addEventListener("paste", (e) => {
       const items = e.clipboardData && e.clipboardData.items;
